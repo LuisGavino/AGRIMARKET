@@ -29,7 +29,7 @@
     <div class="sidebar__footer">
         <div class="sidebar__user">
             <div class="sidebar__avatar">
-                <img src="{{ asset('images/avatar-user.jpg') }}" alt="">
+                <img src="{{ auth()->user()?->avatarUrl() ?? asset('images/avatar-user.jpg') }}" alt="">
             </div>
             <div>
                 <div class="sidebar__name">{{ auth()->user()?->name }}</div>

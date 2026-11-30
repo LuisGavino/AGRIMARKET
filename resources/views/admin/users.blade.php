@@ -30,7 +30,7 @@
             @forelse ($users as $user)
                 <tr>
                     <td>#{{ str_pad((string) $user->id, 4, '0', STR_PAD_LEFT) }}</td>
-                    <td>{{ $user->name }}</td>
+                    <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a></td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->orders_count }}</td>
                     <td><span @class(['st', 'on' => $user->isAdmin(), 'off' => ! $user->isAdmin()])>{{ ucfirst($user->role) }}</span></td>

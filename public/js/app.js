@@ -1,4 +1,4 @@
-// Small front-end behaviours only (no backend): search overlay, password toggle, qty stepper.
+// Small front-end behaviours: search overlay and filters, password toggle, upload previews.
 document.addEventListener('DOMContentLoaded', function () {
     // Search overlay
     var overlay = document.getElementById('search-overlay');
@@ -21,19 +21,80 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Quantity stepper (wishlist)
-    document.querySelectorAll('[data-qty]').forEach(function (wrap) {
-        var out = wrap.querySelector('[data-qty-value]');
-        wrap.querySelectorAll('[data-qty-step]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var next = Math.max(1, parseInt(out.textContent, 10) + parseInt(btn.dataset.qtyStep, 10));
-                out.textContent = next;
+    // Search filter pills: a selected pill is sent as service_type[]
+    document.querySelectorAll('[data-pill]').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+            var on = pill.classList.toggle('is-selected');
+            if (on) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'service_type[]';
+                input.value = pill.dataset.pill;
+                pill.after(input);
+            } else if (pill.nextElementSibling && pill.nextElementSibling.type === 'hidden') {
+                pill.nextElementSibling.remove();
+            }
+        });
+    });
+
+    // Search location list and "Reset all"
+    var place = document.querySelector('[data-location-input]');
+    var placeLabel = document.querySelector('[data-location-label]');
+    document.querySelectorAll('[data-location]').forEach(function (option) {
+        function choose() {
+            place.value = option.dataset.location;
+            placeLabel.textContent = option.dataset.location;
+        }
+        option.addEventListener('click', choose);
+        option.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); choose(); }
+        });
+    });
+    document.querySelectorAll('[data-search-reset]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            link.closest('form').reset();
+            if (place) { place.value = ''; placeLabel.textContent = 'Any area'; }
+            document.querySelectorAll('[data-pill].is-selected').forEach(function (pill) { pill.click(); });
+        });
+    });
+
+    // Preview a chosen photo inside its upload box
+    document.querySelectorAll('[data-preview]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var file = input.files[0];
+            var box = input.closest('label');
+            box.style.backgroundImage = file ? 'url("' + URL.createObjectURL(file) + '")' : '';
+            box.style.backgroundSize = 'cover';
+            box.style.backgroundPosition = 'center';
+        });
+    });
+
+    // Profile picture: the button opens the file picker, choosing a file uploads it
+    document.querySelectorAll('[data-pick-file]').forEach(function (btn) {
+        var input = document.getElementById(btn.dataset.pickFile);
+        btn.addEventListener('click', function (e) { e.preventDefault(); input.click(); });
+        input.addEventListener('change', function () { if (input.files.length) input.form.submit(); });
+    });
+
+    // Payment method highlight on checkout
+    document.querySelectorAll('.pay-option input').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            document.querySelectorAll('.pay-option').forEach(function (label) {
+                label.classList.toggle('is-selected', label.contains(radio));
             });
         });
     });
 
-    // Filter pills / remove-from-list are visual only
-    document.querySelectorAll('[data-pill]').forEach(function (pill) {
-        pill.addEventListener('click', function () { pill.classList.toggle('is-selected'); });
+    // "Edit" unlocks a read-only block of fields
+    document.querySelectorAll('[data-unlock]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var form = document.getElementById(btn.dataset.unlock);
+            form.querySelectorAll('[disabled]').forEach(function (el) { el.disabled = false; el.classList.remove('ro'); });
+            form.querySelectorAll('[hidden]').forEach(function (el) { el.hidden = false; });
+            var first = form.querySelector('input:not([type=hidden])');
+            if (first) first.focus();
+        });
     });
 });

@@ -5,7 +5,7 @@
     <div class="search-panel">
         <a href="#" class="search-panel__close" data-search-close aria-label="Close search">&times;</a>
 
-        <form action="{{ route('home') }}" method="get" onsubmit="return false;">
+        <form action="{{ route('products') }}" method="get" data-search-form>
             <div class="search-bar">
                 <x-icon name="search" :size="20" />
                 <input type="text" name="q" placeholder="Search for products, livestock, or services">
@@ -18,18 +18,19 @@
                         <h2>Marketplace Filter</h2>
                         <p>Refine local listings and services</p>
                     </div>
-                    <a href="#">Reset all</a>
+                    <a href="#" data-search-reset>Reset all</a>
                 </div>
 
                 <div class="filter__section">
                     <div class="filter__label">Location</div>
                     <div class="select">
-                        <span><x-icon name="map-pin" :size="16" /> <em>Any area</em></span>
+                        <span><x-icon name="map-pin" :size="16" /> <em data-location-label>Any area</em></span>
                         <x-icon name="chevron-up" :size="16" />
                     </div>
+                    <input type="hidden" name="location" value="" data-location-input>
                     <div class="select-options">
                         @foreach (['Butuan City', 'Cabadbaran', 'Bayugan', 'Surigao City', 'Other Areas'] as $place)
-                            <div>{{ $place }}</div>
+                            <div data-location="{{ $place }}" role="button" tabindex="0" style="cursor:pointer">{{ $place }}</div>
                         @endforeach
                     </div>
                 </div>
@@ -38,8 +39,8 @@
                     <div class="filter__label">Category</div>
                     {{-- TODO: the Figma frame has 8 category checkboxes (2 columns x 4); only the first 4 labels were readable. --}}
                     <div class="checks">
-                        <label class="check"><input type="checkbox" name="category[]" value="agriculture" checked> Agriculture</label>
-                        <label class="check"><input type="checkbox" name="category[]" value="livestock" checked> Livestock</label>
+                        <label class="check"><input type="checkbox" name="category[]" value="agriculture"> Agriculture</label>
+                        <label class="check"><input type="checkbox" name="category[]" value="livestock"> Livestock</label>
                         <label class="check"><input type="checkbox" name="category[]" value="seeds-crops"> Seeds &amp; Crops</label>
                         <label class="check"><input type="checkbox" name="category[]" value="farm-supplies"> Farm Supplies</label>
                     </div>
@@ -58,8 +59,8 @@
                     <div class="filter__label">Service type</div>
                     {{-- TODO: the Figma frame has 7 pills; labels below are the 5 service categories from the Home page --}}
                     <div class="pills">
-                        @foreach (['Veterinary Care' => true, 'Equipment & Machinery Rental' => false, 'Pest & Disease Control' => false, 'Crop Production & Farm Labor' => true, 'Transportation & Hauling' => false] as $label => $selected)
-                            <button type="button" @class(['pill', 'is-selected' => $selected]) data-pill>{{ $label }}</button>
+                        @foreach (['Veterinary Care', 'Equipment & Machinery Rental', 'Pest & Disease Control', 'Crop Production & Farm Labor', 'Transportation & Hauling'] as $label)
+                            <button type="button" class="pill" data-pill="{{ $label }}">{{ $label }}</button>
                         @endforeach
                     </div>
                 </div>
@@ -68,8 +69,8 @@
                     <div class="filter__label">Availability</div>
                     {{-- TODO: 4 checkboxes in Figma (node 98:1635); labels not readable, placeholders used --}}
                     <div class="checks">
-                        <label class="check"><input type="checkbox" name="availability[]" value="available" checked> Available now</label>
-                        <label class="check"><input type="checkbox" name="availability[]" value="delivery" checked> Delivery available</label>
+                        <label class="check"><input type="checkbox" name="availability[]" value="available"> Available now</label>
+                        <label class="check"><input type="checkbox" name="availability[]" value="delivery"> Delivery available</label>
                         <label class="check"><input type="checkbox" name="availability[]" value="pickup"> Pickup available</label>
                         <label class="check"><input type="checkbox" name="availability[]" value="negotiable"> Negotiable</label>
                     </div>

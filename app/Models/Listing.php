@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -48,6 +49,11 @@ class Listing extends Model
         ],
     ];
 
+    /** Optional context for the next stock movement (not database columns). */
+    public ?string $stockReason = null;
+
+    public ?int $stockOrderId = null;
+
     /** Placeholder used when a listing has no image. */
     public const PLACEHOLDER_IMAGE = 'images/products/product-green-apple.png';
 
@@ -59,6 +65,40 @@ class Listing extends Model
             'harvest_date' => 'date',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /** Every change of quantity is recorded, wherever it comes from. */
+    protected static function booted(): void
+    {
+        static::created(function (Listing $listing) {
+            if ((int) $listing->quantity > 0) {
+                $listing->recordStock((int) $listing->quantity, 'initial stock');
+            }
+        });
+
+        static::updated(function (Listing $listing) {
+            if ($listing->wasChanged('quantity')) {
+                $listing->recordStock((int) $listing->quantity - (int) $listing->getOriginal('quantity'), 'manual update');
+            }
+        });
+    }
+
+    private function recordStock(int $change, string $defaultReason): void
+    {
+        $this->stockMovements()->create([
+            'user_id' => auth()->id(),
+            'order_id' => $this->stockOrderId,
+            'change' => $change,
+            'quantity_after' => (int) $this->quantity,
+            'reason' => $this->stockReason ?? $defaultReason,
+        ]);
+
+        $this->stockReason = $this->stockOrderId = null;
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class)->latest('id');
     }
 
     public function seller(): BelongsTo

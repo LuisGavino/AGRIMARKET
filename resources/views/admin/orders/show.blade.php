@@ -12,6 +12,17 @@
         <div class="fld"><label>Status</label><div class="in ro">{{ ucfirst($order->status) }}</div></div>
         <div class="fld"><label>Placed</label><div class="in ro">{{ $order->created_at->format('d-m-Y H:i') }}</div></div>
         <div class="fld"><label>Total</label><div class="in ro">{{ number_format((float) $order->total, 2) }}</div></div>
+        @if ($order->shipping_name)
+            <div class="fld"><label>Deliver To</label><div class="in ro">{{ $order->shipping_name }}</div></div>
+            <div class="fld"><label>Phone</label><div class="in ro">{{ $order->shipping_phone }}</div></div>
+            <div class="fld"><label>Address</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">{{ $order->shipping_address }}</div></div>
+            <div class="fld"><label>Payment Method (not collected online)</label><div class="in ro">{{ \App\Models\Order::PAYMENT_METHODS[$order->payment_method] ?? '—' }}</div></div>
+            <div class="fld"><label>Shipping Fee</label><div class="in ro">{{ number_format((float) $order->shipping_fee, 2) }}</div></div>
+            <div class="fld"><label>E-Receipt Requested</label><div class="in ro">{{ $order->wants_receipt ? 'Yes' : 'No' }}</div></div>
+            @if ($order->buyer_note)
+                <div class="fld"><label>Message</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">{{ $order->buyer_note }}</div></div>
+            @endif
+        @endif
     </div>
 </section>
 

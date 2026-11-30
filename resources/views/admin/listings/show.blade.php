@@ -28,4 +28,24 @@
     @endif
     <div class="actions"><a class="cancel" href="{{ route($config['route']) }}">Back</a></div>
 </section>
+
+<section class="panel">
+    <h2>Stock History</h2>
+    <table class="tbl">
+        <thead><tr><th>When</th><th>Change</th><th>In Stock After</th><th>Reason</th><th>By</th></tr></thead>
+        <tbody>
+            @forelse ($movements as $movement)
+                <tr>
+                    <td>{{ $movement->created_at->format('d-m-Y H:i') }}</td>
+                    <td>{{ $movement->change > 0 ? '+' : '' }}{{ $movement->change }}</td>
+                    <td>{{ $movement->quantity_after }}</td>
+                    <td>{{ ucfirst($movement->reason) }}{{ $movement->order_id ? ' (#'.$movement->order_id.')' : '' }}</td>
+                    <td>{{ $movement->user?->name ?? '—' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="5">No stock changes recorded yet.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</section>
 @endsection

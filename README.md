@@ -9,7 +9,7 @@ One Laravel application with two interfaces that share the same codebase, config
 
 ## Installation
 
-Requires PHP 8.3+ (with `pdo_sqlite` or `pdo_mysql`) and Composer.
+Requires PHP 8.4.1+ (the versions in `composer.lock` need it), with `pdo_sqlite` or `pdo_mysql`, and Composer.
 
 ```bash
 composer install
@@ -38,8 +38,6 @@ Customer interface: <http://localhost:8000>. Administrator sign-in: <http://loca
 
 ## CRUD modules
 
-> **Status:** these modules were written without being able to run Laravel in the authoring environment (no `vendor/`, package installs disabled). PHP syntax was linted and feature tests were written, but **the tests have not been run yet**. Run `composer test` and click through each page before relying on them.
-
 All administrator modules live under `/admin` behind `auth` + `admin` middleware (customers get 403, guests are sent to the admin login).
 
 | Module | URL | What it does |
@@ -53,11 +51,21 @@ All administrator modules live under `/admin` behind `auth` + `admin` middleware
 
 Produce, livestock and service providers share one `listings` table and one controller (`Admin\ListingController`); the type comes from the route, not from form data.
 
-Customer side: `/products` lists active listings (search with `?q=`, filter with `?type=produce|livestock|service`), `/products/{id}` shows details and the provider, `/seller/listings` lists and creates the signed-in user's own listings (and marks them sold), and `/orders` shows only the signed-in customer's orders (other customers' orders return 403). The cart, checkout, wishlist, messages and notification pages are still static designs, so orders cannot be placed from the customer interface yet; orders appear in the admin module once created by some other means.
+Customer side:
+
+- `/products` lists active listings, with search and filters (type, category, location, price range, in stock).
+- `/wishlist` doubles as the cart: add, change quantity, remove. `/checkout` creates an order, takes the stock and empties the list.
+- `/orders` shows only the signed-in customer's orders; a pending order can be cancelled, which returns the stock.
+- `/seller/listings` lets a user create, edit, delete, mark sold and relist their own listings.
+- `/settings` saves profile, picture, contact details and password (admins use `/admin/settings`).
+
+Users have a detail page at `/admin/users/{id}`, listings show their stock history, and the dashboard reads real figures.
+
+**Payments are not collected.** "GCash" and "Cash on Delivery" are only recorded on the order, and no e-receipt is emailed. The shipping fee is a flat `SHIPPING_FEE` (default 150).
 
 ### Database tables
 
-`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`) and `order_status_histories`. The migrations are additive and do not touch existing data.
+`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`), `order_status_histories`, `wishlist_items` and `stock_movements`. The migrations are additive and do not touch existing data.
 
 ### Sample data
 
@@ -106,7 +114,7 @@ Manual check: register a customer, log out, create an admin, log in at `/admin/l
 
 ## Not yet implemented
 
-Password reset ("forgot password"), Google/Apple sign-in, email verification, saving changes on the account and security settings pages, the cart and checkout (so customers cannot place orders yet), and wishlist, messages and notifications. The admin dashboard numbers are still static.
+Password reset ("forgot password"), Google/Apple sign-in, email verification, online payment and e-receipts, messages and notifications (still static designs), the "Advertise" and "Share" buttons, the admin sidebar search box, the "Delivery", "Pickup" and "Negotiable" search filters, and more than one photo per listing (only the first chosen photo is saved).
 
 ## Conventions
 

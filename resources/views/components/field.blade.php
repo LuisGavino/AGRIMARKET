@@ -1,4 +1,4 @@
-@props(['label', 'name' => null, 'type' => 'text', 'placeholder' => '', 'value' => null, 'disabled' => false, 'password' => false])
+@props(['label', 'name' => null, 'type' => 'text', 'placeholder' => '', 'value' => null, 'disabled' => false, 'password' => false, 'step' => null])
 {{-- Labelled input used by the settings and seller forms. $password adds the show/hide eye. --}}
 <div @class(['field', 'field--password' => $password])>
     <label for="{{ $name }}">{{ $label }}</label>
@@ -7,6 +7,8 @@
         name="{{ $name }}"
         type="{{ $password ? 'password' : $type }}"
         placeholder="{{ $placeholder }}"
+        @if ($step) step="{{ $step }}" @endif
+        {{ $attributes }}
         @if (!is_null($value)) value="{{ $value }}" @endif
         @disabled($disabled)
     >

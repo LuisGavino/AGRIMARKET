@@ -24,6 +24,17 @@
                     @if ($listing->location)<li>Location: {{ $listing->location }}</li>@endif
                     @if ($listing->seller)<li>Provider: {{ $listing->seller->name }}</li>@endif
                 </ul>
+
+                @error('wishlist')<div class="errors" role="alert">{{ $message }}</div>@enderror
+
+                @if ($listing->quantity < 1)
+                    <p style="margin-top:14px"><strong>Out of stock</strong></p>
+                @elseif ($listing->seller_id === null || $listing->seller_id !== auth()->id())
+                    <form method="post" action="{{ route('wishlist.store', $listing) }}" style="margin-top:14px">
+                        @csrf <input type="hidden" name="go" value="1">
+                        <button type="submit" class="btn btn--blue">Add to wishlist</button>
+                    </form>
+                @endif
             </div>
         </article>
     </div>

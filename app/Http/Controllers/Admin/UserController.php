@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -71,6 +73,14 @@ class UserController extends Controller
         return redirect()->route('admin.users')->with('status', 'User created.');
     }
 
+    public function show(User $user): View
+    {
+        return view('admin.users.show', [
+            'user' => $user->loadCount(['orders', 'listings']),
+            'orders' => $user->orders()->latest('id')->limit(10)->get(),
+        ]);
+    }
+
     public function edit(User $user): View
     {
         return view('admin.users.form', ['user' => $user]);
@@ -128,11 +138,19 @@ class UserController extends Controller
         }
 
         try {
-            $user->delete();
+            DB::transaction(function () use ($user) {
+                // Nobody can fulfil a deleted seller's listings, so take them off sale.
+                $user->listings()->where('status', 'active')->update(['status' => 'inactive']);
+                $user->delete();
+            });
         } catch (Throwable $e) {
             Log::error('User delete failed', ['exception' => $e]);
 
             return back()->withErrors(['delete' => 'The user could not be deleted.']);
+        }
+
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path);
         }
 
         return redirect()->route('admin.users')->with('status', 'User deleted.');

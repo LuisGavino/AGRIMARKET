@@ -93,6 +93,7 @@ class ListingController extends Controller
 
         return view('admin.listings.show', [
             'listing' => $listing->load(['category', 'seller']),
+            'movements' => $listing->stockMovements()->with('user')->limit(10)->get(),
             'type' => $type,
             'config' => Listing::TYPES[$type],
         ]);

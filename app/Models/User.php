@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -40,14 +42,27 @@ class User extends Authenticatable
         return $this->isAdmin() ? 'admin.dashboard' : 'home';
     }
 
-    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
-    public function listings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function listings(): HasMany
     {
         return $this->hasMany(Listing::class, 'seller_id');
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
+    }
+
+    /** Uploaded picture, or the design's default avatar. */
+    public function avatarUrl(string $default = 'images/avatar-user.jpg'): string
+    {
+        return $this->avatar_path
+            ? Storage::disk('public')->url($this->avatar_path)
+            : asset($default);
     }
 
     /** Emails are stored in lower case so duplicates cannot differ only by case. */
@@ -65,6 +80,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'birthday' => 'date',
             'password' => 'hashed',
         ];
     }

@@ -298,7 +298,7 @@ h1, h2, h3, p { margin: 0; }
 .listing__title { font-weight: 600; font-size: 28px; line-height: 34px; }
 .listing__price { font-size: 10px; font-weight: 600; }
 .listing__meta { margin-top: 10px; font-size: 10px; font-weight: 500; line-height: 16px; }
-.listing__actions { margin-top: auto; display: flex; gap: 14px; }
+.listing__actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 14px; }
 .listing__actions .btn--gray { width: 182px; max-width: 100%; gap: 14px; font-size: 14px; }
 
 .type-grid { margin: 48px auto 0; max-width: 560px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
@@ -507,3 +507,11 @@ h1, h2, h3, p { margin: 0; }
 .flash { margin: 12px 24px; padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--success); color: var(--nav-active); font-size: 13px; font-weight: 600; }
 .auth__errors { list-style: none; margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; color: var(--red); font-size: 12px; font-weight: 500; }
 button.sidebar__logout { width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+
+/* Form errors, and a radio inside the payment cards that keeps them looking the same */
+.errors { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #fdecea; color: #b42318; font-size: 13px; font-weight: 600; }
+.errors ul { margin: 4px 0 0; padding-left: 18px; }
+.pay-option { cursor: pointer; }
+.pay-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pay-option:focus-within { outline: 2px solid #1a6df0; }
+[hidden] { display: none !important; }

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -40,32 +40,14 @@ class OrderController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Order $order): RedirectResponse
+    public function updateStatus(Request $request, Order $order, OrderService $service): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(Order::TRANSITIONS))],
         ]);
 
         try {
-            $result = DB::transaction(function () use ($order, $data, $request) {
-                // Re-read under lock so two admins cannot apply conflicting changes.
-                $fresh = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-
-                if (! $fresh->canMoveTo($data['status'])) {
-                    return false;
-                }
-
-                $from = $fresh->status;
-                $fresh->status = $data['status'];
-                $fresh->save();
-                $fresh->histories()->create([
-                    'from_status' => $from,
-                    'to_status' => $data['status'],
-                    'changed_by' => $request->user()->id,
-                ]);
-
-                return true;
-            });
+            $result = $service->changeStatus($order, $data['status'], $request->user());
         } catch (Throwable $e) {
             Log::error('Order status update failed', ['exception' => $e]);
 

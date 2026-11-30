@@ -38,7 +38,7 @@
 
     <div class="side-foot">
         <div class="me">
-            <div class="av"><img src="{{ asset('images/avatar.jpg') }}" alt=""></div>
+            <div class="av"><img src="{{ auth()->user()?->avatarUrl('images/avatar.jpg') ?? asset('images/avatar.jpg') }}" alt=""></div>
             <div>
                 <b>{{ auth()->user()?->name }}</b>
                 <small>Admin</small>

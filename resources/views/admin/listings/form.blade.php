@@ -87,10 +87,8 @@
         <div class="grid-3" style="margin-top:16px">
             <div class="fld">
                 <label for="image">Image (JPG, PNG or WebP, max 4 MB)</label>
-                @if ($editing)
-                    <img class="thumb" src="{{ $listing->imageUrl() }}" alt="" style="margin-bottom:10px">
-                @endif
-                <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp">
+                <img class="thumb" id="image-preview" src="{{ $editing ? $listing->imageUrl() : '' }}" alt="" style="margin-bottom:10px" @if (! $editing) hidden @endif>
+                <input id="image" name="image" type="file" onchange="const f=this.files[0],p=document.getElementById('image-preview');if(f){p.src=window.URL.createObjectURL(f);p.hidden=false}" accept=".jpg,.jpeg,.png,.webp">
                 @error('image')<div class="err">{{ $message }}</div>@enderror
                 @if ($editing && $listing->image_path)
                     <label class="chk" style="margin-top:8px"><input type="checkbox" name="remove_image" value="1"> Remove current image</label>

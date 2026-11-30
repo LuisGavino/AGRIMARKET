@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Admin;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller\ListingController as SellerListingController;
+use App\Http\Controllers\WishlistController;
 use App\Models\Listing;
 use Illuminate\Support\Facades\Route;
 
@@ -55,18 +58,29 @@ Route::middleware($signedIn)->group(function () {
     Route::view('/search', 'app.search')->name('search');
     Route::view('/notifications', 'app.notifications')->name('notifications');
     Route::view('/messages', 'app.messages')->name('messages');
-    Route::view('/wishlist', 'app.wishlist')->name('wishlist');
-    Route::view('/checkout', 'app.checkout')->name('checkout');
+
+    // Wishlist (also the cart) and checkout. Item ownership is checked in the controller.
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
+    Route::post('/wishlist/{listing}', [WishlistController::class, 'store'])->whereNumber('listing')->name('wishlist.store');
+    Route::patch('/wishlist/items/{item}', [WishlistController::class, 'update'])->whereNumber('item')->name('wishlist.update');
+    Route::delete('/wishlist/items/{item}', [WishlistController::class, 'destroy'])->whereNumber('item')->name('wishlist.destroy');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::redirect('/', '/settings/account');
         Route::view('/account', 'settings.account')->name('account');
         Route::view('/security', 'settings.security')->name('security');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile');
+        Route::put('/contact', [ProfileController::class, 'contact'])->name('contact');
+        Route::post('/avatar', [ProfileController::class, 'avatar'])->name('avatar');
+        Route::put('/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('password');
     });
 
-    // A customer reads only their own orders (ownership is checked in the controller).
+    // A customer sees and cancels only their own orders (ownership is checked in the controller).
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
     Route::prefix('seller')->name('seller.')->group(function () {
         Route::redirect('/', '/seller/listings');
@@ -81,6 +95,10 @@ Route::middleware($signedIn)->group(function () {
         Route::patch('/listings/{listing}/sold', [SellerListingController::class, 'markSold'])
             ->whereNumber('listing')
             ->name('sold');
+        Route::patch('/listings/{listing}/relist', [SellerListingController::class, 'relist'])->whereNumber('listing')->name('relist');
+        Route::get('/listings/{listing}/edit', [SellerListingController::class, 'edit'])->whereNumber('listing')->name('edit');
+        Route::put('/listings/{listing}', [SellerListingController::class, 'update'])->whereNumber('listing')->name('update');
+        Route::delete('/listings/{listing}', [SellerListingController::class, 'destroy'])->whereNumber('listing')->name('destroy');
     });
 });
 
@@ -95,12 +113,13 @@ Route::prefix('admin')->name('admin.')->group(function () use ($adminOnly) {
 
     Route::middleware($adminOnly)->group(function () {
         Route::redirect('/', '/admin/dashboard');
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', Admin\DashboardController::class)->name('dashboard');
 
         // Users
         Route::get('/users', [Admin\UserController::class, 'index'])->name('users');
         Route::get('/users/create', [Admin\UserController::class, 'create'])->name('users.create');
         Route::post('/users', [Admin\UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}', [Admin\UserController::class, 'show'])->whereNumber('user')->name('users.show');
         Route::get('/users/{user}/edit', [Admin\UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
         Route::put('/users/{user}', [Admin\UserController::class, 'update'])->whereNumber('user')->name('users.update');
         Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->whereNumber('user')->name('users.destroy');
@@ -139,6 +158,10 @@ Route::prefix('admin')->name('admin.')->group(function () use ($adminOnly) {
             Route::redirect('/', '/admin/settings/account');
             Route::view('/account', 'admin.settings.account')->name('account');
             Route::view('/security', 'admin.settings.security')->name('security');
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile');
+            Route::put('/contact', [ProfileController::class, 'contact'])->name('contact');
+            Route::post('/avatar', [ProfileController::class, 'avatar'])->name('avatar');
+            Route::put('/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('password');
         });
     });
 });

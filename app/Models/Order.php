@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * "status" is the only field administrators change; total and items are never edited here.
+ * "status" is the only field changed after checkout; total and items are never edited.
  */
 #[Fillable(['user_id', 'status', 'total'])]
 class Order extends Model
@@ -24,6 +24,14 @@ class Order extends Model
         'delivered' => [],
         'cancelled' => [],
     ];
+
+    /** Recorded on the order only; no payment gateway is connected. */
+    public const PAYMENT_METHODS = ['cod' => 'Cash on Delivery', 'gcash' => 'GCash'];
+
+    protected function casts(): array
+    {
+        return ['wants_receipt' => 'boolean', 'stock_deducted' => 'boolean', 'shipping_fee' => 'decimal:2'];
+    }
 
     public function user(): BelongsTo
     {

@@ -11,7 +11,12 @@
         <section class="card">
             <h2>Password</h2>
 
-            <form action="#" method="post" onsubmit="return false;" style="margin-top:20px">
+            @if ($errors->any())
+                <div class="errors" role="alert"><ul>@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>
+            @endif
+
+            <form action="{{ route('settings.password') }}" method="post" style="margin-top:20px">
+                @csrf @method('PUT')
                 <div class="form-row form-row--3">
                     <x-field label="Old Password" name="old_password" :password="true" />
                     <x-field label="New Password" name="new_password" :password="true" />
@@ -26,7 +31,7 @@
 
                 <div class="settings__cta">
                     <button type="submit" class="btn btn--blue">Update Password</button>
-                    <a href="#" class="link">Cancel</a>
+                    <a href="{{ route('settings.security') }}" class="link">Cancel</a>
                 </div>
             </form>
         </section>

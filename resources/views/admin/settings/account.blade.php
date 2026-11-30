@@ -4,32 +4,46 @@
 @section('heading', 'Account Settings')
 
 @section('content')
+@php
+    $user = auth()->user();
+    $parts = explode(' ', $user->name);
+    $last = count($parts) > 1 ? array_pop($parts) : '';
+    $first = implode(' ', $parts);
+    $contactOpen = $errors->hasAny(['phone', 'country', 'address']);
+@endphp
 <nav class="seg-tabs">
     <a href="{{ route('admin.settings.account') }}" class="on">Account</a>
     <a href="{{ route('admin.settings.security') }}">Security</a>
 </nav>
 
+@if ($errors->any())
+    <div class="errors" role="alert">@foreach ($errors->all() as $message)<div>{{ $message }}</div>@endforeach</div>
+@endif
+
 <section class="panel">
     <h2>Profile Information</h2>
 
-    <div class="profile-pic">
-        <img src="{{ asset('images/avatar.jpg') }}" alt="">
-        <a class="btn-line" href="#">Change Pictures <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
-    </div>
+    <form action="{{ route('admin.settings.avatar') }}" method="post" enctype="multipart/form-data" class="profile-pic">
+        @csrf
+        <img src="{{ $user->avatarUrl('images/avatar.jpg') }}" alt="">
+        <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp" hidden>
+        <a class="btn-line" href="#" data-pick-file="avatar">Change Pictures <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
+    </form>
 
-    <form action="#" onsubmit="return false">
+    <form action="{{ route('admin.settings.profile') }}" method="post">
+        @csrf @method('PUT')
         <div class="grid-3">
-            <div class="fld"><label for="first">First Name</label><input class="in" id="first" value="Antonio Luis"></div>
-            <div class="fld"><label for="last">Last Name</label><input class="in" id="last" value="Gavino"></div>
-            <div class="fld"><label for="email">Email</label><input class="in" id="email" type="email" value="agavino@ssct.edu.ph"></div>
+            <div class="fld"><label for="first">First Name</label><input class="in" id="first" name="first_name" value="{{ old('first_name', $first) }}" required></div>
+            <div class="fld"><label for="last">Last Name</label><input class="in" id="last" name="last_name" value="{{ old('last_name', $last) }}"></div>
+            <div class="fld"><label for="email">Email</label><input class="in" id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required></div>
         </div>
         <div class="grid-3 two">
-            <div class="fld"><label for="gender">Gender</label><input class="in" id="gender" value="Male"></div>
-            <div class="fld"><label for="dob">Date Birthday</label><input class="in" id="dob" value="30/12/2005"></div>
+            <div class="fld"><label for="gender">Gender</label><input class="in" id="gender" name="gender" value="{{ old('gender', $user->gender) }}"></div>
+            <div class="fld"><label for="dob">Date Birthday</label><input class="in" id="dob" name="birthday" type="date" value="{{ old('birthday', $user->birthday?->format('Y-m-d')) }}"></div>
         </div>
         <div class="actions">
             <button class="btn-blue" type="submit">Update</button>
-            <a class="cancel" href="#">Cancel</a>
+            <a class="cancel" href="{{ route('admin.settings.account') }}">Cancel</a>
         </div>
     </form>
 </section>
@@ -37,12 +51,19 @@
 <section class="panel">
     <div class="row-h">
         <h2>Contact Detail</h2>
-        <a class="btn-line" href="#">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
+        <a class="btn-line" href="#" data-unlock="contact-form">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
     </div>
-    <div class="grid-3">
-        <div class="fld"><label>Phone Number</label><div class="in ro">+639763148428</div></div>
-        <div class="fld"><label>Country</label><div class="in ro">Philippines</div></div>
-        <div class="fld"><label>Address</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">Brgy. San Juan, Surigao City, Surigao del Norte</div></div>
-    </div>
+    <form action="{{ route('admin.settings.contact') }}" method="post" id="contact-form">
+        @csrf @method('PUT')
+        <div class="grid-3">
+            @foreach (['phone' => 'Phone Number', 'country' => 'Country', 'address' => 'Address'] as $field => $label)
+                <div class="fld"><label for="{{ $field }}">{{ $label }}</label><input @class(['in', 'ro' => ! $contactOpen]) id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $user->{$field}) }}" @disabled(! $contactOpen)></div>
+            @endforeach
+        </div>
+        <div class="actions" @if (! $contactOpen) hidden @endif>
+            <button class="btn-blue" type="submit">Save</button>
+            <a class="cancel" href="{{ route('admin.settings.account') }}">Cancel</a>
+        </div>
+    </form>
 </section>
 @endsection

@@ -9,8 +9,13 @@
         </nav>
 
         <div class="navbar__actions">
-            <a href="{{ route('login') }}" class="btn">Login</a>
-            <a href="{{ route('signup') }}" class="btn">Sign Up</a>
+            @auth
+                <a href="{{ route('wishlist') }}" class="btn">Wishlist</a>
+                <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn">My Account</a>
+            @else
+                <a href="{{ route('login') }}" class="btn">Login</a>
+                <a href="{{ route('signup') }}" class="btn">Sign Up</a>
+            @endauth
         </div>
     </div>
 </header>

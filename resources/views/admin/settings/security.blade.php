@@ -12,13 +12,18 @@
 <section class="panel pw">
     <h2>Password</h2>
 
-    <form action="#" onsubmit="return false">
+    @if ($errors->any())
+        <div class="errors" role="alert">@foreach ($errors->all() as $message)<div>{{ $message }}</div>@endforeach</div>
+    @endif
+
+    <form action="{{ route('admin.settings.password') }}" method="post">
+        @csrf @method('PUT')
         <div class="grid-3">
-            @foreach (['Old Password', 'New Password', 'Confirm Password'] as $i => $label)
+            @foreach (['old_password' => 'Old Password', 'new_password' => 'New Password', 'confirm_password' => 'Confirm Password'] as $i => $label)
                 <div class="fld">
                     <label for="pw{{ $i }}">{{ $label }}</label>
                     <div class="in" style="padding-right:12px">
-                        <input id="pw{{ $i }}" type="password" style="border:0;outline:0;width:100%;font:inherit;background:none" autocomplete="off">
+                        <input id="pw{{ $i }}" name="{{ $i }}" required type="password" style="border:0;outline:0;width:100%;font:inherit;background:none" autocomplete="off">
                         <button type="button" aria-label="Show / hide password" onclick="const f=this.previousElementSibling;f.type=f.type==='password'?'text':'password'">
                             <x-admin.icon name="eye-off" :size="24" :stroke="1.5" />
                         </button>
@@ -35,7 +40,7 @@
 
         <div class="actions">
             <button class="btn-blue" type="submit">Update Password</button>
-            <a class="cancel" href="#">Cancel</a>
+            <a class="cancel" href="{{ route('admin.settings.security') }}">Cancel</a>
         </div>
     </form>
 </section>

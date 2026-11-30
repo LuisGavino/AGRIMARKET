@@ -13,7 +13,7 @@
         ['label' => 'Seeds',            'image' => 'seeds.png'],
         ['label' => 'Poultry',          'image' => 'poultry.png'],
     ];
-@endphpphp
+@endphp
 
 @section('content')
     <div class="products-wrap">
@@ -25,7 +25,8 @@
                     :name="$product->name"
                     :price="number_format((float) $product->price, 2)"
                     :src="$product->imageUrl()"
-                    :href="route('products.show', $product)" />
+                    :href="route('products.show', $product)"
+                    :listing="$product" />
             @empty
                 <p>No listings found.</p>
             @endforelse
@@ -43,7 +44,7 @@
 
         <div class="category-grid">
             @foreach ($categories as $category)
-                <x-category-card :label="$category['label']" :image="$category['image']" />
+                <x-category-card :label="$category['label']" :image="$category['image']" :href="route('products', ['category' => [\Illuminate\Support\Str::slug($category['label'])]])" />
             @endforeach
         </div>
     </div>

@@ -9,7 +9,7 @@
             <a href="{{ route('seller.choose-type') }}" @class(['is-active' => request()->routeIs('seller.choose-type', 'seller.create')])>
                 <x-icon name="globe" :size="14" /> Create new listing
             </a>
-            <a href="{{ route('seller.listings') }}" @class(['is-active' => request()->routeIs('seller.listings')])>
+            <a href="{{ route('seller.listings') }}" @class(['is-active' => request()->routeIs('seller.listings', 'seller.edit')])>
                 <x-icon name="check-square" :size="14" /> Active Listings
             </a>
         </nav>

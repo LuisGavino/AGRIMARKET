@@ -22,14 +22,14 @@
     <x-section-heading title="Popular Categories" />
     <div class="category-grid">
         @foreach ($popular as $item)
-            <x-category-card :label="$item['label']" :image="$item['image']" />
+            <x-category-card :label="$item['label']" :image="$item['image']" :href="route('products', ['category' => [\Illuminate\Support\Str::slug($item['label'])]])" />
         @endforeach
     </div>
 
     <x-section-heading title="Service Provider Category" />
     <div class="category-grid">
         @foreach ($services as $item)
-            <x-category-card :label="$item['label']" :image="$item['image']" />
+            <x-category-card :label="$item['label']" :image="$item['image']" :href="route('products', ['service_type' => [$item['label']]])" />
         @endforeach
     </div>
 </div>
