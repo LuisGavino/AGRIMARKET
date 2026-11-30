@@ -515,3 +515,8 @@ button.sidebar__logout { width: 100%; padding: 0; border: 0; background: none; t
 .pay-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pay-option:focus-within { outline: 2px solid #1a6df0; }
 [hidden] { display: none !important; }
+
+/* Success notifications: a small box in the bottom right that fades out */
+.flash[role="status"] { position: fixed; right: 20px; bottom: 20px; z-index: 1000; margin: 0; max-width: min(320px, calc(100vw - 40px)); box-shadow: 0 6px 20px rgba(0, 0, 0, .15); animation: flash-out .4s ease 4s forwards; }
+.flash[role="status"]:hover { animation-play-state: paused; }
+@keyframes flash-out { to { opacity: 0; visibility: hidden; } }
