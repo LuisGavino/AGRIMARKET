@@ -218,7 +218,7 @@ class TransactionManagementTest extends TestCase
     {
         $t = Transaction::factory()->create();
 
-        $this->get(route('admin.transactions'))->assertRedirect(route('login'));
+        $this->get(route('admin.transactions'))->assertRedirect(route('admin.login'));
         $customer = $this->actingAs($this->makeCustomer());
         $customer->get(route('admin.transactions'))->assertForbidden();
         $customer->get(route('admin.transactions.show', $t))->assertForbidden();
