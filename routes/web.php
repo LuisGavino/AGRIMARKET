@@ -8,6 +8,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller\ListingController as SellerListingController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Listing;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +83,10 @@ Route::middleware($signedIn)->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
+    // A customer sees only their own transactions and receipts (checked by TransactionPolicy).
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
+
     Route::prefix('seller')->name('seller.')->group(function () {
         Route::redirect('/', '/seller/listings');
         Route::get('/listings', [SellerListingController::class, 'index'])->name('listings');
@@ -153,6 +158,11 @@ Route::prefix('admin')->name('admin.')->group(function () use ($adminOnly) {
         Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders');
         Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.status');
+
+        // Transactions: read and change payment status only (created by checkout, never deleted).
+        Route::get('/transactions', [Admin\TransactionController::class, 'index'])->name('transactions');
+        Route::get('/transactions/{transaction}', [Admin\TransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
+        Route::patch('/transactions/{transaction}/status', [Admin\TransactionController::class, 'updateStatus'])->whereNumber('transaction')->name('transactions.status');
 
         Route::prefix('settings')->name('settings.')->group(function () {
             Route::redirect('/', '/admin/settings/account');

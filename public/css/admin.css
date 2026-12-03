@@ -289,3 +289,27 @@ a.btn-blue{text-decoration:none}
 .flash[role="status"] { position: fixed; right: 20px; bottom: 20px; z-index: 1000; margin: 0; max-width: min(320px, calc(100vw - 40px)); box-shadow: 0 6px 20px rgba(0, 0, 0, .15); animation: flash-out .4s ease 4s forwards; }
 .flash[role="status"]:hover { animation-play-state: paused; }
 @keyframes flash-out { to { opacity: 0; visibility: hidden; } }
+
+/* ---- Transactions ---- */
+.tx-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.4}
+.tx-badge.pending{background:#fff4d6;color:#8a6100}
+.tx-badge.completed{background:#e3f6ea;color:#1e7a45}
+.tx-badge.failed{background:#fdecea;color:#b42318}
+.tx-badge.cancelled{background:#ececec;color:#555}
+.stats-5{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:24px}
+.tx-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.tx-filters input,.tx-filters select{height:40px;padding:0 12px;border:1.5px solid #cfcfcf;border-radius:10px;font:inherit;font-size:14px;background:#fff}
+.tx-filters input[type=search]{min-width:240px}
+.tx-empty{padding:40px 0;text-align:center;color:#666}
+.tx-receipt{max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:28px}
+.tx-receipt h2{margin:0 0 4px;font-size:20px}
+.tx-receipt dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:16px 0;font-size:14px}
+.tx-receipt dt{color:#666}
+.tx-receipt table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+.tx-receipt th,.tx-receipt td{padding:8px 4px;border-bottom:1px solid #eee;text-align:right}
+.tx-receipt th:first-child,.tx-receipt td:first-child{text-align:left}
+.tx-receipt .sum{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
+.tx-receipt .sum.grand{font-weight:700;font-size:17px;border-top:2px solid #222;margin-top:6px;padding-top:10px}
+@media (max-width:1100px){.stats-5{grid-template-columns:repeat(2,1fr)}.tx-table{overflow-x:auto}}
+@media (max-width:600px){.stats-5{grid-template-columns:1fr}.tx-filters input[type=search]{min-width:100%}.tx-receipt dl{grid-template-columns:1fr}}
+@media print{.sidebar,.no-print,.flash{display:none!important}.main{margin:0!important;padding:0!important}.tx-receipt{border:0}}

@@ -5,7 +5,7 @@
 @section('content')
     <div class="wishlist">
         <h1>My Wishlist</h1>
-        <p style="text-align:right;margin:8px 24px;font-size:12px"><a href="{{ route('orders.index') }}" class="link">My Orders</a></p>
+        <p style="text-align:right;margin:8px 24px;font-size:12px"><a href="{{ route('orders.index') }}" class="link">My Orders</a> &middot; <a href="{{ route('transactions.index') }}" class="link">My Transactions</a></p>
 
         @error('wishlist')<div class="errors" role="alert" style="margin:12px 24px">{{ $message }}</div>@enderror
         @error('quantity')<div class="errors" role="alert" style="margin:12px 24px">{{ $message }}</div>@enderror

@@ -6,6 +6,7 @@
     <div class="seller">
         <div class="seller__body" style="padding:32px">
             <h1 style="text-align:left;font-weight:500;font-size:22px;margin-bottom:22px">My Orders</h1>
+            <p style="margin:-10px 0 18px"><a href="{{ route('transactions.index') }}">My Transactions</a></p>
 
             @forelse ($orders as $order)
                 <article class="card" style="margin-bottom:14px">

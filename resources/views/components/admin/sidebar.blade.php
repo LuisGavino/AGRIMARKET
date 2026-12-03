@@ -7,6 +7,7 @@
         ['route' => 'admin.service-providers', 'match' => 'admin.service-providers*', 'label' => 'Service Providers', 'icon' => 'bolt'],
         ['route' => 'admin.categories', 'match' => 'admin.categories*', 'label' => 'Categories', 'icon' => 'leaf'],
         ['route' => 'admin.orders', 'match' => 'admin.orders*', 'label' => 'Orders', 'icon' => 'bag'],
+        ['route' => 'admin.transactions', 'match' => 'admin.transactions*', 'label' => 'Transactions', 'icon' => 'bag'],
         ['route' => 'admin.settings.account', 'match' => 'admin.settings.*', 'label' => 'Settings', 'icon' => 'settings'],
     ];
 @endphp
