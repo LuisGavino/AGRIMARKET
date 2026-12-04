@@ -12,14 +12,14 @@
 @endphp
 
 @section('seller_content')
-    <h1 style="margin-top:36px">Choose Listing Type</h1>
+    <h1 class="mt-36">Choose Listing Type</h1>
 
     <div class="type-grid">
         @foreach ($types as $type)
             <a href="{{ route('seller.create', $type['key']) }}" class="type-card">
                 <img src="{{ asset('images/' . $type['image']) }}" alt="{{ $type['label'] }}">
                 <p>{{ $type['text'] }}</p>
-                <span class="btn btn--gray">{{ $type['label'] }}</span>
+                <span class="btn btn--secondary">{{ $type['label'] }}</span>
             </a>
         @endforeach
     </div>

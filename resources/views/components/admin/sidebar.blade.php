@@ -17,10 +17,13 @@
         <img src="{{ asset('images/logo.png') }}" alt="AgriMarket">
     </a>
 
-    <label class="side-search">
-        <x-admin.icon name="search" :size="28" />
-        <input type="search" placeholder="Search AgriMarket">
-    </label>
+    {{-- Searches users by name or e-mail (the Users page handles the "q" filter). --}}
+    <form method="get" action="{{ route('admin.users') }}" role="search">
+        <label class="side-search">
+            <x-admin.icon name="search" :size="28" />
+            <input type="search" name="q" value="{{ request()->routeIs('admin.users') ? request('q') : '' }}" placeholder="Search users" aria-label="Search users by name or e-mail">
+        </label>
+    </form>
 
     <nav class="side-nav">
         @foreach ($links as $link)

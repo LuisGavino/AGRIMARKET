@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Listing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -43,7 +44,33 @@ class ProductController extends Controller
             'products' => $listings,
             'searching' => $searching,
             'term' => is_string($term) ? $term : '',
+            'heading' => $this->heading($term, $type, $categories, $services, $searching),
         ]);
+    }
+
+    /** Page title that matches what is actually shown. */
+    private function heading(mixed $term, mixed $type, array $categories, array $services, bool $searching): string
+    {
+        if (is_string($term) && trim($term) !== '') {
+            return 'Search Results for "'.trim($term).'"';
+        }
+        if ($categories || $services) {
+            $selected = array_values(array_unique([...$categories, ...array_map(fn ($n) => Str::slug($n), $services)]));
+            if (count($selected) === 1) {
+                $slug = $selected[0];
+                $name = ['agriculture' => 'Agriculture', 'livestock' => 'Livestock'][$slug]
+                    ?? Category::query()->where('slug', $slug)->value('name');
+
+                return $name ? "$name Products" : 'Category Products';
+            }
+
+            return 'Category Products';
+        }
+        if (is_string($type) && array_key_exists($type, Listing::TYPES)) {
+            return Listing::TYPES[$type]['label'];
+        }
+
+        return $searching ? 'Filtered Products' : 'All Products';
     }
 
     private function inLocation(Builder $query, string $location): void

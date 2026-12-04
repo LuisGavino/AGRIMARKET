@@ -19,7 +19,7 @@
 @endphp
 
 <div class="app-content">
-    <x-section-heading title="Popular Categories" />
+    <x-section-heading title="Popular Categories" :href="route('products')" />
     <div class="category-grid">
         @foreach ($popular as $item)
             <x-category-card :label="$item['label']" :image="$item['image']" :href="route('products', ['category' => [\Illuminate\Support\Str::slug($item['label'])]])" />

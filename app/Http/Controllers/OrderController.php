@@ -14,7 +14,12 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         return view('orders.index', [
-            'orders' => $request->user()->orders()->withCount('items')->latest('id')->paginate(10),
+            'orders' => $request->user()->orders()
+                ->withCount('items')
+                ->withSum('items as items_quantity', 'quantity')
+                ->with('items.listing')
+                ->latest('id')
+                ->paginate(10),
         ]);
     }
 

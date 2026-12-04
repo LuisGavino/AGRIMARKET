@@ -27,13 +27,13 @@
                 </label>
                 <button class="filter-btn" type="submit" aria-label="Search"><x-admin.icon name="filter" :size="20" /></button>
             </form>
-            <a class="btn-blue" href="{{ route($base.'.create') }}">Add Listing</a>
+            <a class="btn btn--primary" href="{{ route($base.'.create') }}">Add Listing</a>
         </div>
     </div>
 
     <table class="lst">
         <thead>
-            <tr><th>No.</th><th style="text-align:left">Product</th><th>Listing Date</th><th>Stock</th><th>Action</th></tr>
+            <tr><th>No.</th><th class="tl">Product</th><th>Listing Date</th><th>Stock</th><th>Action</th></tr>
         </thead>
         <tbody>
             @forelse ($items as $i => $item)
@@ -45,12 +45,13 @@
                             <span><a href="{{ route($base.'.show', $item) }}">{{ $item->name }}</a></span>
                         </div>
                     </td>
-                    <td>{{ $item->created_at->format('d-m-Y') }}</td>
+                    <td><x-date :value="$item->created_at" /></td>
                     <td>{{ $item->quantity }}</td>
                     <td>
                         <span class="acts">
                             <a href="{{ route($base.'.edit', $item) }}" aria-label="Edit"><x-admin.icon name="edit" :size="24" :stroke="1.5" /></a>
-                            <form method="post" action="{{ route($base.'.destroy', $item) }}" onsubmit="return confirm('Delete this listing? This cannot be undone.')">
+                            <form method="post" action="{{ route($base.'.destroy', $item) }}"
+                                  data-confirm="“{{ $item->name }}” will be permanently deleted. This can't be undone." data-confirm-title="Delete this listing?">
                                 @csrf @method('DELETE')
                                 <button type="submit" aria-label="Delete"><x-admin.icon name="trash" :size="24" :stroke="1.5" /></button>
                             </form>
@@ -58,7 +59,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5">No listings found.</td></tr>
+                <tr><td colspan="5"><x-empty-state :admin="true" icon="leaf" title="No listings found" text="Try a different search, or add the first listing." /></td></tr>
             @endforelse
         </tbody>
     </table>

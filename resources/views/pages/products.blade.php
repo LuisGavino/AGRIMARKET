@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Products – AgriMarket')
+@section('title', $heading.' – AgriMarket')
 @section('body_class', 'public--gradient')
 
 @php
@@ -13,31 +13,28 @@
         ['label' => 'Seeds',            'image' => 'seeds.png'],
         ['label' => 'Poultry',          'image' => 'poultry.png'],
     ];
+    $count = $products->total();
 @endphp
 
 @section('content')
     <div class="products-wrap">
-        <x-section-heading :title="$searching ? 'Search Results' : 'Featured Products'" />
+        <x-section-heading :title="$heading"
+            :subtitle="$count === 0 ? null : number_format($count).' '.\Illuminate\Support\Str::plural('listing', $count).($searching ? ' match your filters' : ' available')"
+            :href="$searching ? route('products') : null" />
 
-        <div class="product-grid">
-            @forelse ($products as $product)
-                <x-product-card
-                    :name="$product->name"
-                    :price="number_format((float) $product->price, 2)"
-                    :src="$product->imageUrl()"
-                    :href="route('products.show', $product)"
-                    :listing="$product" />
-            @empty
-                <p>No listings found.</p>
-            @endforelse
-        </div>
-
-        @if ($products->hasPages())
-            <div style="display:flex;justify-content:center;gap:16px;margin:24px 0">
-                @if ($products->previousPageUrl())<a href="{{ $products->previousPageUrl() }}">&larr; Previous</a>@endif
-                <span>Page {{ $products->currentPage() }} of {{ $products->lastPage() }}</span>
-                @if ($products->nextPageUrl())<a href="{{ $products->nextPageUrl() }}">Next &rarr;</a>@endif
+        @if ($products->isEmpty())
+            <x-empty-state icon="search" title="No products found"
+                :text="$searching ? 'Try a different search term or clear your filters.' : 'There are no listings yet. Check back soon, or be the first to sell on AgriMarket.'"
+                :action="$searching ? 'View All Products' : 'Explore AgriMarket'"
+                :href="$searching ? route('products') : route('landing')" />
+        @else
+            <div class="product-grid">
+                @foreach ($products as $product)
+                    <x-product-card :listing="$product" />
+                @endforeach
             </div>
+
+            <x-pagination :paginator="$products" class="pager--center" />
         @endif
 
         <x-section-heading title="Popular Categories" />

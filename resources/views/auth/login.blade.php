@@ -18,7 +18,7 @@
                 </div>
                 <div>
                     <label class="auth__label" for="password">
-                        Password <a href="#">forgot password</a>
+                        Password <a href="{{ route('password.request') }}">forgot password</a>
                     </label>
                     <input class="auth__input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                 </div>

@@ -7,24 +7,24 @@
 <section class="panel">
     <div class="row-h">
         <h2>{{ $config['label'] }} Details</h2>
-        <a class="btn-line" href="{{ route($config['route'].'.edit', $listing) }}">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
+        <a class="btn btn--secondary" href="{{ route($config['route'].'.edit', $listing) }}">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
     </div>
 
-    <img class="thumb" src="{{ $listing->imageUrl() }}" alt="{{ $listing->name }}" style="margin-bottom:16px">
+    <img class="thumb" src="{{ $listing->imageUrl() }}" alt="{{ $listing->name }}" class="mb-16">
 
     <div class="grid-3">
         <div class="fld"><label>Category</label><div class="in ro">{{ $listing->category?->name ?? '—' }}</div></div>
-        <div class="fld"><label>Price</label><div class="in ro">{{ number_format((float) $listing->price, 2) }}</div></div>
+        <div class="fld"><label>Price</label><div class="in ro"><x-price :amount="$listing->price" /></div></div>
         <div class="fld"><label>Quantity</label><div class="in ro">{{ $listing->quantity }}</div></div>
-        <div class="fld"><label>Status</label><div class="in ro">{{ ucfirst($listing->status) }}</div></div>
+        <div class="fld"><label>Status</label><div class="in ro"><x-status-badge :status="$listing->status" /></div></div>
         <div class="fld"><label>Seller</label><div class="in ro">{{ $listing->seller?->name ?? '—' }}</div></div>
         <div class="fld"><label>Location</label><div class="in ro">{{ $listing->location ?? '—' }}</div></div>
         @foreach ($config['fields'] as $field => $label)
-            <div class="fld"><label>{{ $label }}</label><div class="in ro">{{ $field === 'harvest_date' ? ($listing->harvest_date?->format('d-m-Y') ?? '—') : ($listing->{$field} ?? '—') }}</div></div>
+            <div class="fld"><label>{{ $label }}</label><div class="in ro">{{ $field === 'harvest_date' ? \App\Support\Format::date($listing->harvest_date) : ($listing->{$field} ?? '—') }}</div></div>
         @endforeach
     </div>
     @if ($listing->description)
-        <div class="fld" style="margin-top:16px"><label>Description</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">{{ $listing->description }}</div></div>
+        <div class="fld mt-16"><label>Description</label><div class="in ro ro--multi">{{ $listing->description }}</div></div>
     @endif
     <div class="actions"><a class="cancel" href="{{ route($config['route']) }}">Back</a></div>
 </section>
@@ -36,7 +36,7 @@
         <tbody>
             @forelse ($movements as $movement)
                 <tr>
-                    <td>{{ $movement->created_at->format('d-m-Y H:i') }}</td>
+                    <td><x-date :value="$movement->created_at" :time="true" /></td>
                     <td>{{ $movement->change > 0 ? '+' : '' }}{{ $movement->change }}</td>
                     <td>{{ $movement->quantity_after }}</td>
                     <td>{{ ucfirst($movement->reason) }}{{ $movement->order_id ? ' (#'.$movement->order_id.')' : '' }}</td>

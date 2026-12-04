@@ -1,11 +1,14 @@
 @php
     $links = [
-        ['route' => 'home',          'match' => ['home'],                         'icon' => 'home',     'label' => 'Home'],
-        ['route' => 'notifications', 'match' => ['notifications'],                'icon' => 'bell',     'label' => 'Notifications'],
-        ['route' => 'messages',      'match' => ['messages'],                     'icon' => 'chat',     'label' => 'Messages'],
-        ['route' => 'wishlist',      'match' => ['wishlist', 'checkout'],         'icon' => 'cart',     'label' => 'Wishlist'],
-        ['route' => 'seller.listings','match' => ['seller.*'],                    'icon' => 'tag',      'label' => 'Selling'],
-        ['route' => 'settings.account','match' => ['settings.*'],                 'icon' => 'settings', 'label' => 'Settings'],
+        // Customer navigation only: admin pages have their own sidebar and are protected by the admin middleware.
+        ['route' => 'home',              'match' => ['home'],                 'icon' => 'home',     'label' => 'Home'],
+        ['route' => 'wishlist',          'match' => ['wishlist', 'checkout'], 'icon' => 'cart',     'label' => 'Wishlist / Cart'],
+        ['route' => 'orders.index',      'match' => ['orders.*'],             'icon' => 'bag',      'label' => 'My Orders'],
+        ['route' => 'transactions.index','match' => ['transactions.*'],       'icon' => 'receipt',  'label' => 'My Transactions'],
+        ['route' => 'seller.listings',   'match' => ['seller.*'],             'icon' => 'tag',      'label' => 'Selling'],
+        ['route' => 'notifications',     'match' => ['notifications'],        'icon' => 'bell',     'label' => 'Notifications', 'soon' => true],
+        ['route' => 'messages',          'match' => ['messages'],             'icon' => 'chat',     'label' => 'Messages',      'soon' => true],
+        ['route' => 'settings.account',  'match' => ['settings.*'],           'icon' => 'settings', 'label' => 'Settings'],
     ];
 @endphp
 
@@ -19,9 +22,11 @@
 
     <nav class="sidebar__nav" aria-label="Main">
         @foreach ($links as $link)
-            <a href="{{ route($link['route']) }}" @class(['is-active' => request()->routeIs(...$link['match'])])>
-                <x-icon :name="$link['icon']" :size="30" />
-                {{ $link['label'] }}
+            @php $active = request()->routeIs(...$link['match']); @endphp
+            <a href="{{ route($link['route']) }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>
+                <x-icon :name="$link['icon']" :size="26" />
+                <span>{{ $link['label'] }}</span>
+                @if (! empty($link['soon']))<span class="sidebar__soon">Soon</span>@endif
             </a>
         @endforeach
     </nav>

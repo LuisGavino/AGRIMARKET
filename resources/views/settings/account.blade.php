@@ -27,7 +27,7 @@
                 @csrf
                 <img src="{{ $user->avatarUrl() }}" alt="Profile picture">
                 <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp" hidden>
-                <button type="button" class="btn btn--outline" data-pick-file="avatar">Change Pictures <x-icon name="edit" :size="18" /></button>
+                <button type="button" class="btn btn--secondary btn--sm" data-pick-file="avatar">Change Pictures <x-icon name="edit" :size="18" /></button>
             </form>
 
             <form action="{{ route('settings.profile') }}" method="post" class="form-stack">
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="settings__cta">
-                    <button type="submit" class="btn btn--blue">Update</button>
+                    <button type="submit" class="btn btn--primary">Update</button>
                     <a href="{{ route('settings.account') }}" class="link">Cancel</a>
                 </div>
             </form>
@@ -52,7 +52,7 @@
         <section class="card">
             <div class="card__header">
                 <h2>Contact Detail</h2>
-                <button type="button" class="btn btn--outline" data-unlock="contact-form">Edit <x-icon name="edit" :size="18" /></button>
+                <button type="button" class="btn btn--secondary btn--sm" data-unlock="contact-form">Edit <x-icon name="edit" :size="18" /></button>
             </div>
 
             <form action="{{ route('settings.contact') }}" method="post" id="contact-form">
@@ -63,7 +63,7 @@
                     <x-field label="Address" name="address" :value="old('address', $user->address)" :disabled="! $contactOpen" />
                 </div>
                 <div class="settings__cta" @if (! $contactOpen) hidden @endif>
-                    <button type="submit" class="btn btn--blue">Save</button>
+                    <button type="submit" class="btn btn--primary">Save</button>
                     <a href="{{ route('settings.account') }}" class="link">Cancel</a>
                 </div>
             </form>

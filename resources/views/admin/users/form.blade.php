@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <div class="grid-3 two" style="margin-top:16px">
+        <div class="grid-3 two mt-16">
             <div class="fld">
                 <label for="password">{{ $editing ? 'New Password (leave blank to keep)' : 'Password' }}</label>
                 <input class="in" id="password" name="password" type="password" autocomplete="new-password" @required(! $editing)>
@@ -50,7 +50,7 @@
         </div>
 
         <div class="actions">
-            <button class="btn-blue" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
+            <button class="btn btn--primary" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
             <a class="cancel" href="{{ route('admin.users') }}">Cancel</a>
         </div>
     </form>

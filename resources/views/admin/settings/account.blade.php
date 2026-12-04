@@ -27,7 +27,7 @@
         @csrf
         <img src="{{ $user->avatarUrl('images/avatar.jpg') }}" alt="">
         <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp" hidden>
-        <a class="btn-line" href="#" data-pick-file="avatar">Change Pictures <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
+        <button type="button" class="btn btn--secondary" data-pick-file="avatar">Change Pictures <x-admin.icon name="edit" :size="22" :stroke="1.5" /></button>
     </form>
 
     <form action="{{ route('admin.settings.profile') }}" method="post">
@@ -42,7 +42,7 @@
             <div class="fld"><label for="dob">Date Birthday</label><input class="in" id="dob" name="birthday" type="date" value="{{ old('birthday', $user->birthday?->format('Y-m-d')) }}"></div>
         </div>
         <div class="actions">
-            <button class="btn-blue" type="submit">Update</button>
+            <button class="btn btn--primary" type="submit">Update</button>
             <a class="cancel" href="{{ route('admin.settings.account') }}">Cancel</a>
         </div>
     </form>
@@ -51,7 +51,7 @@
 <section class="panel">
     <div class="row-h">
         <h2>Contact Detail</h2>
-        <a class="btn-line" href="#" data-unlock="contact-form">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></a>
+        <button type="button" class="btn btn--secondary" data-unlock="contact-form">Edit <x-admin.icon name="edit" :size="22" :stroke="1.5" /></button>
     </div>
     <form action="{{ route('admin.settings.contact') }}" method="post" id="contact-form">
         @csrf @method('PUT')
@@ -61,7 +61,7 @@
             @endforeach
         </div>
         <div class="actions" @if (! $contactOpen) hidden @endif>
-            <button class="btn-blue" type="submit">Save</button>
+            <button class="btn btn--primary" type="submit">Save</button>
             <a class="cancel" href="{{ route('admin.settings.account') }}">Cancel</a>
         </div>
     </form>

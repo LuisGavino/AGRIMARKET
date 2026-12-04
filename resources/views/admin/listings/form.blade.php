@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="grid-3" style="margin-top:16px">
+        <div class="grid-3 mt-16">
             <div class="fld">
                 <label for="price">Price</label>
                 <input class="in" id="price" name="price" type="number" step="0.01" min="0" value="{{ old('price', $listing->price) }}" required>
@@ -64,7 +64,7 @@
             </div>
         </div>
 
-        <div class="grid-3" style="margin-top:16px">
+        <div class="grid-3 mt-16">
             @foreach ($config['fields'] as $field => $label)
                 @php $value = old($field, $field === 'harvest_date' ? $listing->harvest_date?->format('Y-m-d') : $listing->{$field}); @endphp
                 <div class="fld">
@@ -78,31 +78,31 @@
             @endforeach
         </div>
 
-        <div class="fld" style="margin-top:16px">
+        <div class="fld mt-16">
             <label for="description">Description</label>
             <textarea class="in" id="description" name="description" maxlength="5000">{{ old('description', $listing->description) }}</textarea>
             @error('description')<div class="err">{{ $message }}</div>@enderror
         </div>
 
-        <div class="grid-3" style="margin-top:16px">
+        <div class="grid-3 mt-16">
             <div class="fld">
                 <label for="image">Image (JPG, PNG or WebP, max 4 MB)</label>
-                <img class="thumb" id="image-preview" src="{{ $editing ? $listing->imageUrl() : '' }}" alt="" style="margin-bottom:10px" @if (! $editing) hidden @endif>
+                <img class="thumb" id="image-preview" src="{{ $editing ? $listing->imageUrl() : '' }}" alt="" class="mb-10" @if (! $editing) hidden @endif>
                 <input id="image" name="image" type="file" onchange="const f=this.files[0],p=document.getElementById('image-preview');if(f){p.src=window.URL.createObjectURL(f);p.hidden=false}" accept=".jpg,.jpeg,.png,.webp">
                 @error('image')<div class="err">{{ $message }}</div>@enderror
                 @if ($editing && $listing->image_path)
-                    <label class="chk" style="margin-top:8px"><input type="checkbox" name="remove_image" value="1"> Remove current image</label>
+                    <label class="chk mt-8"><input type="checkbox" name="remove_image" value="1"> Remove current image</label>
                 @endif
             </div>
             <div class="fld">
-                <label class="chk" style="margin-top:30px">
+                <label class="chk mt-30">
                     <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $listing->is_featured))> Featured product
                 </label>
             </div>
         </div>
 
         <div class="actions">
-            <button class="btn-blue" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
+            <button class="btn btn--primary" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
             <a class="cancel" href="{{ route($base) }}">Cancel</a>
         </div>
     </form>

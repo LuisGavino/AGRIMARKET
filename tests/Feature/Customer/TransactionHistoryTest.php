@@ -57,6 +57,6 @@ class TransactionHistoryTest extends TestCase
 
     public function test_empty_state(): void
     {
-        $this->actingAs($this->makeCustomer())->get(route('transactions.index'))->assertOk()->assertSee('You have no transactions yet.');
+        $this->actingAs($this->makeCustomer())->get(route('transactions.index'))->assertOk()->assertSee('No transactions available');
     }
 }

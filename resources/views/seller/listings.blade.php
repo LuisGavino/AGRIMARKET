@@ -1,49 +1,64 @@
 @extends('layouts.seller')
 
-@section('title', 'Active Listings – AgriMarket')
-
-
+@section('title', 'My Listings – AgriMarket')
 
 @section('seller_content')
-    <h1>Active Listings</h1>
+    <div class="seller__head">
+        <h1>My Listings</h1>
+        @if ($listings->isNotEmpty())
+            <a href="{{ route('seller.choose-type') }}" class="btn btn--primary btn--sm"><x-icon name="plus" :size="16" /> New Listing</a>
+        @endif
+    </div>
 
     @forelse ($listings as $listing)
         <article class="listing">
             <img src="{{ $listing->imageUrl() }}" alt="{{ $listing->name }}" class="listing__img">
 
             <div class="listing__body">
-                <h2 class="listing__title">{{ $listing->name }}</h2>
-                <div class="listing__price">PHP {{ number_format((float) $listing->price, 2) }}</div>
+                <div class="listing__top">
+                    <h2 class="listing__title">{{ $listing->name }}</h2>
+                    <x-status-badge :status="$listing->status" />
+                </div>
+                <x-price :amount="$listing->price" class="listing__price" />
                 <div class="listing__meta">
-                    {{ ucfirst($listing->status) }} Listing - Listed on {{ $listing->created_at->format('n/j/Y') }} - {{ $listing->quantity }} in stock<br>
-                    Listed on {{ $listing->category?->name ?? 'Uncategorized' }} Category<br>
-                    {{ $listing->location }}
+                    Listed <x-date :value="$listing->created_at" /> &middot; {{ $listing->quantity }} in stock<br>
+                    {{ $listing->category?->name ?? 'Uncategorized' }}@if ($listing->location) &middot; {{ $listing->location }}@endif
                 </div>
 
                 <div class="listing__actions">
                     @if ($listing->status === 'active')
-                        <form method="post" action="{{ route('seller.sold', $listing) }}" style="display:inline">
+                        <form method="post" action="{{ route('seller.sold', $listing) }}" class="contents">
                             @csrf @method('PATCH')
-                            <button type="submit" class="btn btn--gray"><x-icon name="circle-check" :size="18" /> Mark as sold</button>
+                            <button type="submit" class="btn btn--secondary btn--sm"><x-icon name="circle-check" :size="16" /> Mark as sold</button>
                         </form>
                     @endif
                     @if ($listing->status === 'sold')
-                        <form method="post" action="{{ route('seller.relist', $listing) }}" style="display:inline">
+                        <form method="post" action="{{ route('seller.relist', $listing) }}" class="contents">
                             @csrf @method('PATCH')
-                            <button type="submit" class="btn btn--gray"><x-icon name="circle-check" :size="18" /> Relist</button>
+                            <button type="submit" class="btn btn--secondary btn--sm"><x-icon name="circle-check" :size="16" /> Relist</button>
                         </form>
                     @endif
-                    <a href="{{ route('seller.edit', $listing) }}" class="btn btn--gray"><x-icon name="edit" :size="18" /> Edit</a>
-                    <form method="post" action="{{ route('seller.destroy', $listing) }}" style="display:inline" onsubmit="return confirm('Delete this listing? This cannot be undone.')">
+                    <a href="{{ route('seller.edit', $listing) }}" class="btn btn--secondary btn--sm"><x-icon name="edit" :size="16" /> Edit</a>
+                    @if ($listing->status === 'active')
+                        <button type="button" class="btn btn--secondary btn--sm" data-share="{{ route('products.show', $listing) }}" data-share-title="{{ $listing->name }} – AgriMarket">
+                            <x-icon name="share" :size="16" /> <span data-share-label>Share</span>
+                        </button>
+                    @else
+                        <button type="button" class="btn btn--secondary btn--sm" disabled title="Only active listings have a public page to share"><x-icon name="share" :size="16" /> Share</button>
+                    @endif
+                    <button type="button" class="btn btn--secondary btn--sm" disabled title="Not available yet"><x-icon name="trending-up" :size="16" /> Advertise</button>
+                    <form method="post" action="{{ route('seller.destroy', $listing) }}" class="contents"
+                          data-confirm="“{{ $listing->name }}” will be permanently deleted. This can't be undone."
+                          data-confirm-title="Delete this listing?">
                         @csrf @method('DELETE')
-                        <button type="submit" class="btn btn--gray"><x-icon name="trash" :size="18" /> Delete</button>
+                        <button type="submit" class="btn btn--danger btn--sm"><x-icon name="trash" :size="16" /> Delete</button>
                     </form>
-                    <button type="button" class="btn btn--gray"><x-icon name="trending-up" :size="18" /> Advertise</button>
-                    <button type="button" class="btn btn--gray"><x-icon name="share" :size="18" /> Share</button>
                 </div>
             </div>
         </article>
     @empty
-        <p>You have no listings yet.</p>
+        <x-empty-state icon="tag" title="You have no listings yet"
+            text="List your produce, livestock or services and reach buyers across AgriMarket."
+            action="Create Your First Listing" :href="route('seller.choose-type')" />
     @endforelse
 @endsection

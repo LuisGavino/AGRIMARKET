@@ -9,18 +9,18 @@
     <div class="grid-3">
         <div class="fld"><label>Customer</label><div class="in ro">{{ $order->user?->name }}</div></div>
         <div class="fld"><label>Email</label><div class="in ro">{{ $order->user?->email }}</div></div>
-        <div class="fld"><label>Status</label><div class="in ro">{{ ucfirst($order->status) }}</div></div>
-        <div class="fld"><label>Placed</label><div class="in ro">{{ $order->created_at->format('d-m-Y H:i') }}</div></div>
-        <div class="fld"><label>Total</label><div class="in ro">{{ number_format((float) $order->total, 2) }}</div></div>
+        <div class="fld"><label>Status</label><div class="in ro"><x-status-badge :status="$order->status" /></div></div>
+        <div class="fld"><label>Placed</label><div class="in ro"><x-date :value="$order->created_at" :time="true" /></div></div>
+        <div class="fld"><label>Total</label><div class="in ro"><x-price :amount="$order->total" /></div></div>
         @if ($order->shipping_name)
             <div class="fld"><label>Deliver To</label><div class="in ro">{{ $order->shipping_name }}</div></div>
             <div class="fld"><label>Phone</label><div class="in ro">{{ $order->shipping_phone }}</div></div>
-            <div class="fld"><label>Address</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">{{ $order->shipping_address }}</div></div>
+            <div class="fld"><label>Address</label><div class="in ro ro--multi">{{ $order->shipping_address }}</div></div>
             <div class="fld"><label>Payment Method (not collected online)</label><div class="in ro">{{ \App\Models\Order::PAYMENT_METHODS[$order->payment_method] ?? '—' }}</div></div>
-            <div class="fld"><label>Shipping Fee</label><div class="in ro">{{ number_format((float) $order->shipping_fee, 2) }}</div></div>
+            <div class="fld"><label>Shipping Fee</label><div class="in ro"><x-price :amount="$order->shipping_fee" /></div></div>
             <div class="fld"><label>E-Receipt Requested</label><div class="in ro">{{ $order->wants_receipt ? 'Yes' : 'No' }}</div></div>
             @if ($order->buyer_note)
-                <div class="fld"><label>Message</label><div class="in ro" style="height:auto;min-height:51px;padding-block:8px;line-height:1.3">{{ $order->buyer_note }}</div></div>
+                <div class="fld"><label>Message</label><div class="in ro ro--multi">{{ $order->buyer_note }}</div></div>
             @endif
         @endif
     </div>
@@ -34,9 +34,9 @@
             @foreach ($order->items as $item)
                 <tr>
                     <td>{{ $item->name }}</td>
-                    <td>{{ number_format((float) $item->unit_price, 2) }}</td>
+                    <td><x-price :amount="$item->unit_price" /></td>
                     <td>{{ $item->quantity }}</td>
-                    <td>{{ number_format((float) $item->unit_price * $item->quantity, 2) }}</td>
+                    <td><x-price :amount="(float) $item->unit_price * $item->quantity" /></td>
                 </tr>
             @endforeach
         </tbody>
@@ -46,16 +46,17 @@
 <section class="panel">
     <h2>Update Status</h2>
     @if ($order->allowedNextStatuses())
-        <form method="post" action="{{ route('admin.orders.status', $order) }}" style="display:flex;gap:16px;align-items:center">
+        <form method="post" action="{{ route('admin.orders.status', $order) }}" class="status-form"
+              data-confirm="This status change will be saved." data-confirm-title="Change order status?" data-confirm-button="Update status" data-loading="Saving...">
             @csrf @method('PATCH')
-            <div class="fld" style="min-width:240px">
+            <div class="fld fld--220">
                 <select class="in" name="status" aria-label="New status">
                     @foreach ($order->allowedNextStatuses() as $next)
-                        <option value="{{ $next }}">{{ ucfirst($next) }}</option>
+                        <option value="{{ $next }}" data-confirm="Change order #{{ $order->id }} to {{ $next }}?{{ $next === 'cancelled' ? ' Cancelled orders are final.' : '' }}">{{ ucfirst($next) }}</option>
                     @endforeach
                 </select>
             </div>
-            <button class="btn-blue" type="submit">Update</button>
+            <button class="btn btn--primary" type="submit">Update</button>
         </form>
     @else
         <p>This order is {{ $order->status }} and its status can no longer be changed.</p>
@@ -69,7 +70,7 @@
         <tbody>
             @forelse ($order->histories as $history)
                 <tr>
-                    <td>{{ $history->created_at->format('d-m-Y H:i') }}</td>
+                    <td><x-date :value="$history->created_at" :time="true" /></td>
                     <td>{{ $history->from_status ? ucfirst($history->from_status) : '—' }}</td>
                     <td>{{ ucfirst($history->to_status) }}</td>
                     <td>{{ $history->changedBy?->name ?? '—' }}</td>

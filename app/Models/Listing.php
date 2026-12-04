@@ -54,6 +54,9 @@ class Listing extends Model
 
     public ?int $stockOrderId = null;
 
+    /** At or below this quantity the product page shows "Only N left". */
+    public const LOW_STOCK_THRESHOLD = 5;
+
     /** Placeholder used when a listing has no image. */
     public const PLACEHOLDER_IMAGE = 'images/products/product-green-apple.png';
 

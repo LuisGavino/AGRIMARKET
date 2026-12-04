@@ -16,17 +16,17 @@
 
     <table class="lst">
         <thead>
-            <tr><th>Order</th><th style="text-align:left">Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Order</th><th class="tl">Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
         </thead>
         <tbody>
             @forelse ($orders as $order)
                 <tr>
                     <td class="no"><span></span>#{{ $order->id }}</td>
                     <td class="prod"><div><span>{{ $order->user?->name }}</span></div></td>
-                    <td>{{ $order->created_at->format('d-m-Y') }}</td>
+                    <td><x-date :value="$order->created_at" /></td>
                     <td>{{ $order->items_count }}</td>
-                    <td>{{ number_format((float) $order->total, 2) }}</td>
-                    <td>{{ ucfirst($order->status) }}</td>
+                    <td><x-price :amount="$order->total" /></td>
+                    <td><x-status-badge :status="$order->status" /></td>
                     <td><span class="acts"><a href="{{ route('admin.orders.show', $order) }}" aria-label="View"><x-admin.icon name="eye" :size="24" :stroke="1.5" /></a></span></td>
                 </tr>
             @empty

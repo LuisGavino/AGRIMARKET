@@ -29,7 +29,7 @@
                 </div>
 
                 <label class="auth__check">
-                    <input type="checkbox" name="terms" value="1" @checked(old('terms')) required> I agree to the <a href="#">terms &amp; policy</a>
+                    <input type="checkbox" name="terms" value="1" @checked(old('terms')) required> I agree to the <a href="{{ route('terms') }}" target="_blank" rel="noopener">terms &amp; policy</a>
                 </label>
 
                 <button type="submit" class="auth__submit">Signup</button>

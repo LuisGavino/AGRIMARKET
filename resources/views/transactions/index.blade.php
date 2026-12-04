@@ -3,25 +3,45 @@
 @section('title', 'My Transactions – AgriMarket')
 
 @section('content')
-    <div class="seller">
-        <div class="seller__body" style="padding:32px">
-            <h1 style="text-align:left;font-weight:500;font-size:22px;margin-bottom:22px">My Transactions</h1>
+    <div class="page">
+        <header class="page__head">
+            <div>
+                <h1 class="page__title">My Transactions</h1>
+                <p class="page__subtitle">Payment records and receipts for your orders.</p>
+            </div>
+            <a href="{{ route('orders.index') }}" class="btn btn--secondary btn--sm"><x-icon name="bag" :size="16" /> My Orders</a>
+        </header>
 
-            @forelse ($transactions as $t)
-                <article class="card" style="margin-bottom:14px">
-                    <a href="{{ route('transactions.show', $t) }}"><strong>{{ $t->transaction_number }}</strong></a>
-                    &middot; {{ $t->created_at->format('d-m-Y') }}
-                    &middot; Order #{{ $t->order_id }} ({{ $t->order->items->count() }} item(s))
-                    &middot; {{ number_format((float) $t->total, 2) }}
-                    &middot; {{ $t->paymentMethodLabel() }}
-                    &middot; <strong>{{ ucfirst($t->status) }}</strong>
-                </article>
-            @empty
-                <p>You have no transactions yet.</p>
-            @endforelse
+        @if ($transactions->isEmpty())
+            <x-empty-state icon="receipt" title="No transactions available"
+                text="A transaction and receipt are created each time you check out."
+                action="Browse Products" :href="route('products')" />
+        @else
+            <div class="table-wrap panel">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th><th>Date</th><th>Order</th><th>Payment</th>
+                            <th class="num">Total</th><th>Status</th><th><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($transactions as $t)
+                            <tr>
+                                <td data-label="Transaction"><a href="{{ route('transactions.show', $t) }}" class="strong-link">{{ $t->transaction_number }}</a></td>
+                                <td data-label="Date"><x-date :value="$t->created_at" /></td>
+                                <td data-label="Order">#{{ $t->order_id }} <span class="muted">({{ $t->order->items->count() }} {{ \Illuminate\Support\Str::plural('item', $t->order->items->count()) }})</span></td>
+                                <td data-label="Payment">{{ $t->paymentMethodLabel() }}</td>
+                                <td data-label="Total" class="num"><x-price :amount="$t->total" /></td>
+                                <td data-label="Status"><x-status-badge :status="$t->status" /></td>
+                                <td><a href="{{ route('transactions.show', $t) }}" class="btn btn--secondary btn--sm">Receipt</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-            {{ $transactions->links() }}
-            <p style="margin-top:14px"><a href="{{ route('orders.index') }}">&larr; My orders</a></p>
-        </div>
+            <x-pagination :paginator="$transactions" />
+        @endif
     </div>
 @endsection

@@ -15,6 +15,7 @@
         @yield('content')
     </main>
 
+    @include('partials.confirm-modal')
     <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

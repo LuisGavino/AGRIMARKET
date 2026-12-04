@@ -1,40 +1,40 @@
-@props(['name', 'price', 'image' => 'product-green-apple.png', 'rating' => 4, 'src' => null, 'href' => null, 'listing' => null])
+{{-- Product tile for the products grid. Expects an active Listing. --}}
+@props(['listing'])
+@php
+    $href = route('products.show', $listing);
+    $isOwn = $listing->seller_id !== null && $listing->seller_id === auth()->id();
+    $inStock = $listing->quantity > 0;
+@endphp
 <article class="product-card">
-    <div class="product-card__quick">
-        @if ($listing)
-            <form method="post" action="{{ route('wishlist.store', $listing) }}" style="display:contents">
+    @if ($inStock && ! $isOwn)
+        <div class="product-card__quick">
+            <form method="post" action="{{ route('wishlist.store', $listing) }}" class="contents">
                 @csrf
-                <button type="submit" aria-label="Add to wishlist"><x-icon name="heart" :size="16" /></button>
+                <button type="submit" aria-label="Save {{ $listing->name }} to Wishlist / Cart" title="Save to Wishlist / Cart"><x-icon name="heart" :size="16" /></button>
             </form>
-        @else
-            <button type="button" aria-label="Add to wishlist"><x-icon name="heart" :size="16" /></button>
-        @endif
-        @if ($href)
-            <form method="get" action="{{ $href }}" style="display:contents">
-                <button type="submit" aria-label="Quick view"><x-icon name="eye" :size="16" /></button>
-            </form>
-        @else
-            <button type="button" aria-label="Quick view"><x-icon name="eye" :size="16" /></button>
-        @endif
-    </div>
+            <a href="{{ $href }}" aria-label="View {{ $listing->name }}" title="View details"><x-icon name="eye" :size="16" /></a>
+        </div>
+    @endif
 
-    <img src="{{ $src ?? asset('images/products/' . $image) }}" alt="{{ $name }}" class="product-card__img">
+    <a href="{{ $href }}" class="product-card__media">
+        <img src="{{ $listing->imageUrl() }}" alt="{{ $listing->name }}" class="product-card__img" loading="lazy">
+    </a>
 
     <div class="product-card__body">
         <div>
-            <div class="product-card__name">@if ($href)<a href="{{ $href }}">{{ $name }}</a>@else{{ $name }}@endif</div>
-            <div class="product-card__price">{{ $price }}</div>
-            <div class="product-card__stars" aria-label="{{ $rating }} out of 5">
-                {!! str_repeat('★', $rating) !!}<span class="off">{!! str_repeat('★', 5 - $rating) !!}</span>
-            </div>
+            <div class="product-card__name"><a href="{{ $href }}">{{ $listing->name }}</a></div>
+            <x-price :amount="$listing->price" class="product-card__price" />
+            @if (! $inStock)
+                <div class="product-card__stock">Out of stock</div>
+            @elseif ($listing->quantity <= \App\Models\Listing::LOW_STOCK_THRESHOLD)
+                <div class="product-card__stock product-card__stock--low">Only {{ $listing->quantity }} left</div>
+            @endif
         </div>
-        @if ($listing)
-            <form method="post" action="{{ route('wishlist.store', $listing) }}" style="display:contents">
+        @if ($inStock && ! $isOwn)
+            <form method="post" action="{{ route('wishlist.store', $listing) }}" class="contents">
                 @csrf <input type="hidden" name="go" value="1">
-                <button type="submit" class="product-card__bag" aria-label="Add to cart"><x-icon name="bag" :size="18" /></button>
+                <button type="submit" class="product-card__bag" aria-label="Add {{ $listing->name }} to Wishlist / Cart and open it" title="Add to Wishlist / Cart"><x-icon name="bag" :size="18" /></button>
             </form>
-        @else
-            <button type="button" class="product-card__bag" aria-label="Add to cart"><x-icon name="bag" :size="18" /></button>
         @endif
     </div>
 </article>

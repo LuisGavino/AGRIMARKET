@@ -7,12 +7,12 @@
 <section class="table-card pad">
     <div class="toolbar">
         <div></div>
-        <a class="btn-blue" href="{{ route('admin.categories.create') }}">Add Category</a>
+        <a class="btn btn--primary" href="{{ route('admin.categories.create') }}">Add Category</a>
     </div>
 
     <table class="lst">
         <thead>
-            <tr><th>No.</th><th style="text-align:left">Category</th><th>Type</th><th>Listings</th><th>Action</th></tr>
+            <tr><th>No.</th><th class="tl">Category</th><th>Type</th><th>Listings</th><th>Action</th></tr>
         </thead>
         <tbody>
             @forelse ($categories as $i => $category)
@@ -24,7 +24,8 @@
                     <td>
                         <span class="acts">
                             <a href="{{ route('admin.categories.edit', $category) }}" aria-label="Edit"><x-admin.icon name="edit" :size="24" :stroke="1.5" /></a>
-                            <form method="post" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
+                            <form method="post" action="{{ route('admin.categories.destroy', $category) }}"
+                                  data-confirm="The “{{ $category->name }}” category will be deleted." data-confirm-title="Delete this category?">
                                 @csrf @method('DELETE')
                                 <button type="submit" aria-label="Delete"><x-admin.icon name="trash" :size="24" :stroke="1.5" /></button>
                             </form>

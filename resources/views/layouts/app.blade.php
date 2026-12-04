@@ -19,6 +19,7 @@
 
     @include('partials.search-overlay', ['open' => trim($__env->yieldContent('search_open')) === '1'])
 
+    @include('partials.confirm-modal')
     <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

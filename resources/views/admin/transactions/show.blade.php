@@ -6,36 +6,36 @@
 @section('content')
 <section class="panel">
     @include('transactions._receipt')
-    <div class="actions no-print" style="margin-top:18px;text-align:center">
-        <button type="button" class="btn-blue" onclick="window.print()">Print receipt</button>
+    <div class="actions no-print actions--center">
+        <button type="button" class="btn btn--primary" data-print>Print receipt</button>
     </div>
 </section>
 
 <section class="panel no-print">
     <h2>Update Status</h2>
     @if ($transaction->allowedNextStatuses())
-        <form method="post" action="{{ route('admin.transactions.status', $transaction) }}" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"
-              onsubmit="if(!confirm('Change this transaction to '+this.status.value+'? '+(this.status.value==='cancelled'?'The order will be cancelled and its stock returned.':'This cannot be undone.'))) return false; this.querySelector('button').disabled=true; this.querySelector('button').textContent='Saving…';">
+        <form method="post" action="{{ route('admin.transactions.status', $transaction) }}" class="status-form"
+              data-confirm="This cannot be undone." data-confirm-title="Change transaction status?" data-confirm-button="Update status" data-loading="Saving...">
             @csrf @method('PATCH')
-            <div class="fld" style="min-width:220px">
+            <div class="fld fld--220">
                 <select class="in" name="status" aria-label="New status">
                     @foreach ($transaction->allowedNextStatuses() as $next)
-                        <option value="{{ $next }}">{{ ucfirst($next) }}</option>
+                        <option value="{{ $next }}" data-confirm="Change this transaction to {{ $next }}? {{ $next === 'cancelled' ? 'The order will be cancelled and its stock returned.' : 'This cannot be undone.' }}">{{ ucfirst($next) }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="fld" style="min-width:260px">
+            <div class="fld fld--260">
                 <input class="in" type="text" name="payment_reference" maxlength="100" value="{{ old('payment_reference', $transaction->payment_reference) }}" placeholder="Payment reference (required for GCash when completing)">
                 @error('payment_reference')<div class="err">{{ $message }}</div>@enderror
             </div>
-            <button class="btn-blue" type="submit">Update</button>
+            <button class="btn btn--primary" type="submit">Update</button>
         </form>
-        <p style="margin-top:12px;font-size:13px">Completed and cancelled transactions are final. Cancelling also cancels the order and returns its stock. Paid orders cannot be cancelled.</p>
+        <p class="note">Completed and cancelled transactions are final. Cancelling also cancels the order and returns its stock. Paid orders cannot be cancelled.</p>
     @else
         <p>This transaction is {{ $transaction->status }} and its status can no longer be changed.</p>
     @endif
     @if ($transaction->statusChangedBy)
-        <p style="margin-top:8px;font-size:13px">Last changed by {{ $transaction->statusChangedBy->name }}.</p>
+        <p class="note">Last changed by {{ $transaction->statusChangedBy->name }}.</p>
     @endif
 </section>
 
@@ -46,7 +46,7 @@
         <tbody>
             @forelse ($transaction->order->histories as $history)
                 <tr>
-                    <td>{{ $history->created_at->format('d-m-Y H:i') }}</td>
+                    <td><x-date :value="$history->created_at" :time="true" /></td>
                     <td>{{ $history->from_status ? ucfirst($history->from_status) : '—' }}</td>
                     <td>{{ ucfirst($history->to_status) }}</td>
                     <td>{{ $history->changedBy?->name ?? '—' }}</td>

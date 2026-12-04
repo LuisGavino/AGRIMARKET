@@ -22,9 +22,9 @@
             @foreach (['old_password' => 'Old Password', 'new_password' => 'New Password', 'confirm_password' => 'Confirm Password'] as $i => $label)
                 <div class="fld">
                     <label for="pw{{ $i }}">{{ $label }}</label>
-                    <div class="in" style="padding-right:12px">
-                        <input id="pw{{ $i }}" name="{{ $i }}" required type="password" style="border:0;outline:0;width:100%;font:inherit;background:none" autocomplete="off">
-                        <button type="button" aria-label="Show / hide password" onclick="const f=this.previousElementSibling;f.type=f.type==='password'?'text':'password'">
+                    <div class="in in--with-btn">
+                        <input id="pw{{ $i }}" name="{{ $i }}" required type="password" class="in__bare" autocomplete="off">
+                        <button type="button" aria-label="Show / hide password" data-toggle-password>
                             <x-admin.icon name="eye-off" :size="24" :stroke="1.5" />
                         </button>
                     </div>
@@ -32,14 +32,14 @@
             @endforeach
         </div>
 
-        <ul class="rules" style="margin-top:20px">
+        <ul class="rules mt-20">
             <li><x-admin.icon name="check-circle" :size="26" :stroke="1.5" /> Minimum 8 characters.</li>
             <li><x-admin.icon name="check-circle" :size="26" :stroke="1.5" /> Use combination of uppercase and lowercase letters.</li>
             <li><x-admin.icon name="check-circle" :size="26" :stroke="1.5" /> Use of special characters (e.g., !, @, #, $, %)</li>
         </ul>
 
         <div class="actions">
-            <button class="btn-blue" type="submit">Update Password</button>
+            <button class="btn btn--primary" type="submit">Update Password</button>
             <a class="cancel" href="{{ route('admin.settings.security') }}">Cancel</a>
         </div>
     </form>

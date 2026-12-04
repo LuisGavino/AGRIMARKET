@@ -82,7 +82,7 @@ class TransactionManagementTest extends TestCase
 
     public function test_empty_state(): void
     {
-        $this->actingAs($this->makeAdmin())->get(route('admin.transactions'))->assertOk()->assertSee('No transactions found.');
+        $this->actingAs($this->makeAdmin())->get(route('admin.transactions'))->assertOk()->assertSee('No transactions found');
     }
 
     public function test_search_filters_sorting_and_pagination(): void

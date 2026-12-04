@@ -3,7 +3,7 @@
 @php($open = $open ?? false)
 <div id="search-overlay" @class(['search-overlay', 'is-open' => $open]) role="dialog" aria-label="Search AgriMarket">
     <div class="search-panel">
-        <a href="#" class="search-panel__close" data-search-close aria-label="Close search">&times;</a>
+        <button type="button" class="search-panel__close" data-search-close aria-label="Close search">&times;</button>
 
         <form action="{{ route('products') }}" method="get" data-search-form>
             <div class="search-bar">
@@ -18,7 +18,7 @@
                         <h2>Marketplace Filter</h2>
                         <p>Refine local listings and services</p>
                     </div>
-                    <a href="#" data-search-reset>Reset all</a>
+                    <button type="button" class="link-btn" data-search-reset>Reset all</button>
                 </div>
 
                 <div class="filter__section">
@@ -30,7 +30,7 @@
                     <input type="hidden" name="location" value="" data-location-input>
                     <div class="select-options">
                         @foreach (['Butuan City', 'Cabadbaran', 'Bayugan', 'Surigao City', 'Other Areas'] as $place)
-                            <div data-location="{{ $place }}" role="button" tabindex="0" style="cursor:pointer">{{ $place }}</div>
+                            <div data-location="{{ $place }}" role="button" tabindex="0" class="is-clickable">{{ $place }}</div>
                         @endforeach
                     </div>
                 </div>

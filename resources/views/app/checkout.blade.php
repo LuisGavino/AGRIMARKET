@@ -19,15 +19,16 @@
                         <img src="{{ $item->listing->imageUrl() }}" alt="{{ $item->listing->name }}">
                         <div>
                             <strong>{{ $item->listing->name }}</strong>
-                            <span>₱ {{ number_format((float) $item->listing->price, 2) }} &times; {{ $item->quantity }}</span>
+                            <span><x-price :amount="$item->listing->price" /> &times; {{ $item->quantity }}</span>
                         </div>
-                        <form method="post" action="{{ route('wishlist.destroy', $item) }}" style="display:contents">
+                        <form method="post" action="{{ route('wishlist.destroy', $item) }}" class="contents"
+                              data-confirm="{{ $item->listing->name }} will be removed from your Wishlist / Cart." data-confirm-title="Remove this item?" data-confirm-button="Remove">
                             @csrf @method('DELETE')
-                            <button type="submit" class="trash" aria-label="Remove {{ $item->listing->name }}"><x-icon name="trash" :size="18" /></button>
+                            <button type="submit" class="icon-btn icon-btn--danger order-item__remove" aria-label="Remove {{ $item->listing->name }}" title="Remove"><x-icon name="trash" :size="18" /></button>
                         </form>
                     </div>
                 @empty
-                    <p>Your wishlist is empty. <a href="{{ route('products') }}" class="link">Browse products</a></p>
+                    <x-empty-state icon="cart" title="Your Wishlist / Cart is empty" text="Add products before checking out." action="Browse Products" :href="route('products')" />
                 @endforelse
             </div>
 
@@ -47,7 +48,7 @@
                 <input type="radio" name="payment_method" value="gcash" form="checkout-form" @checked(old('payment_method') === 'gcash')>
                 <img src="{{ asset('images/icons/gcash.png') }}" alt="">
                 <span class="pay-option__name">Pay using Gcash</span>
-                <span class="pay-option__amount">₱ {{ number_format($total, 2) }}</span>
+                <x-price :amount="$total" class="pay-option__amount" />
                 <small>Delivery in 2-3 working days</small>
             </label>
         </section>
@@ -57,8 +58,9 @@
             <h2>Payment details</h2>
             <p class="hint">Complete your purchase item by providing your new payment details order</p>
 
-            <form class="checkout__form" id="checkout-form" action="{{ route('checkout.store') }}" method="post">
+            <form class="checkout__form" id="checkout-form" action="{{ route('checkout.store') }}" method="post" data-loading="Processing...">
                 @csrf
+                <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
                 <input type="hidden" name="expected_total" value="{{ number_format($total, 2, '.', '') }}">
                 <div>
                     <label for="full_name">Full Name</label>
@@ -82,18 +84,18 @@
                         <label for="receipt">Request E-Receipt</label>
                         <input type="checkbox" id="receipt" name="receipt" value="1" class="checkout__receipt" @checked(old('receipt'))>
                     </div>
-                    <div style="align-self:end">
-                        <button type="button" class="btn btn--blue-soft" style="width:100%;height:56px;font-size:18px" onclick="const a=document.getElementById('address');a.focus();a.select()">Change Address</button>
+                    <div class="checkout__change">
+                        <button type="button" class="btn btn--secondary btn--block btn--lg" data-focus-field="address">Change Address</button>
                     </div>
                 </div>
 
                 <div class="checkout__summary">
-                    <div><span>Subtotal</span><span>₱ {{ number_format($subtotal, 2) }}</span></div>
-                    <div><span>Shipping Fee</span><span>₱ {{ number_format($shipping, 2) }}</span></div>
-                    <div class="total"><span>Total</span><span>₱ {{ number_format($total, 2) }}</span></div>
+                    <div><span>Subtotal</span><x-price :amount="$subtotal" /></div>
+                    <div><span>Shipping Fee</span><x-price :amount="$shipping" /></div>
+                    <div class="total"><span>Total</span><x-price :amount="$total" /></div>
                 </div>
 
-                <button type="submit" class="btn btn--blue-soft checkout__pay" @disabled($items->isEmpty())>Pay ₱ {{ number_format($total, 2) }}</button>
+                <button type="submit" class="btn btn--primary btn--lg checkout__pay" @disabled($items->isEmpty())>Pay {{ \App\Support\Format::money($total) }}</button>
             </form>
         </section>
     </div>

@@ -15,7 +15,7 @@
                 <div class="errors" role="alert"><ul>@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>
             @endif
 
-            <form action="{{ route('settings.password') }}" method="post" style="margin-top:20px">
+            <form action="{{ route('settings.password') }}" method="post" class="mt-20">
                 @csrf @method('PUT')
                 <div class="form-row form-row--3">
                     <x-field label="Old Password" name="old_password" :password="true" />
@@ -30,7 +30,7 @@
                 </ul>
 
                 <div class="settings__cta">
-                    <button type="submit" class="btn btn--blue">Update Password</button>
+                    <button type="submit" class="btn btn--primary">Update Password</button>
                     <a href="{{ route('settings.security') }}" class="link">Cancel</a>
                 </div>
             </form>

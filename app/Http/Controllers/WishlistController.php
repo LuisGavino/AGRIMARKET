@@ -34,14 +34,27 @@ class WishlistController extends Controller
             return back()->withErrors(['wishlist' => "{$listing->name} is out of stock."]);
         }
 
+        // The product page sends a quantity; the heart / bag buttons on product cards add one.
+        $validated = $request->validate(
+            ['quantity' => ['sometimes', 'integer', 'min:1', 'max:'.$listing->quantity]],
+            ['quantity.max' => 'Only :max of this item are available.'],
+        );
+        $wanted = (int) ($validated['quantity'] ?? 1);
+
         $item = $request->user()->wishlistItems()->firstOrNew(['listing_id' => $listing->id], ['quantity' => 0]);
-        $item->quantity = min($item->quantity + 1, $listing->quantity);
+        $newQuantity = min($item->quantity + $wanted, $listing->quantity);
+        $capped = $item->quantity + $wanted > $listing->quantity;
+        $item->quantity = $newQuantity;
         $item->save();
 
         // The bag button goes straight to the list; the heart button stays on the page.
         $response = $request->boolean('go') ? redirect()->route('wishlist') : back();
 
-        return $response->with('status', "{$listing->name} added to your wishlist.");
+        $message = $capped
+            ? "{$listing->name}: your Wishlist / Cart now holds all {$listing->quantity} available."
+            : "{$listing->name} added to your Wishlist / Cart.";
+
+        return $response->with('status', $message);
     }
 
     public function update(Request $request, WishlistItem $item): RedirectResponse

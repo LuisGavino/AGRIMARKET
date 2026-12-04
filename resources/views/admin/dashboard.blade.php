@@ -14,7 +14,7 @@
 @section('content')
 <div class="dash">
     <div class="col-l">
-        <div class="stats-3" style="margin-top:0">
+        <div class="stats-3 mt-0">
             @foreach ($stats as [$title, $value, $delta])
                 <x-admin.stat-card :title="$title" :value="$value" :delta="$delta" caption="Total · + is last 7 days" />
             @endforeach
@@ -23,7 +23,7 @@
         <section class="card report">
             <div class="head">
                 <h3>Report for {{ $lastWeek ? 'last' : 'this' }} week</h3>
-                <div style="display:flex;align-items:center;gap:14px">
+                <div class="row-gap-14">
                     <form method="get" action="{{ route('admin.dashboard') }}" class="seg">
                         <button @class(['on' => ! $lastWeek]) type="submit" name="week" value="this">This week</button>
                         <button @class(['on' => $lastWeek]) type="submit" name="week" value="last">Last week</button>
@@ -66,18 +66,18 @@
         </section>
     </div>
 
-    <div class="col-r" style="display:flex;flex-direction:column;gap:20px">
+    <div class="col-r col-stack">
         <section class="card sales">
-            <div class="top" style="display:flex;justify-content:space-between;align-items:center">
+            <div class="top row-between">
                 <h3>Total Sales</h3>
                 <x-admin.icon name="dots" :size="22" />
             </div>
-            <div class="big">₱ {{ number_format($totalSales, 2) }} @if ($weekSales > 0)<small>+{{ $money($weekSales) }}</small>@endif</div>
+            <div class="big"><x-price :amount="$totalSales" /> @if ($weekSales > 0)<small>+₱{{ $money($weekSales) }}</small>@endif</div>
             <div class="cap">All time &middot; change is the last 7 days</div>
             <div class="bars">
                 @foreach ($bars as $h)<i style="height:{{ $h + 10 }}px"></i>@endforeach
             </div>
-            <a class="btn-insight" href="{{ route('admin.orders') }}">View Insight</a>
+            <a class="btn btn--secondary btn--sm btn--block" href="{{ route('admin.orders') }}">View Insight</a>
         </section>
 
         <section class="card top-products">
@@ -89,7 +89,7 @@
                 <div class="tp">
                     <img src="{{ $product->listing?->imageUrl() ?? asset(\App\Models\Listing::PLACEHOLDER_IMAGE) }}" alt="">
                     <div><b>{{ $product->name }}</b><small>{{ $product->sold }} sold</small></div>
-                    <span class="price">PHP {{ number_format((float) $product->price, 2) }}</span>
+                    <x-price :amount="$product->price" class="price" />
                 </div>
             @empty
                 <p>No sales yet.</p>

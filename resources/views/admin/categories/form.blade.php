@@ -33,7 +33,7 @@
         </div>
 
         <div class="actions">
-            <button class="btn-blue" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
+            <button class="btn btn--primary" type="submit">{{ $editing ? 'Update' : 'Create' }}</button>
             <a class="cancel" href="{{ route('admin.categories') }}">Cancel</a>
         </div>
     </form>

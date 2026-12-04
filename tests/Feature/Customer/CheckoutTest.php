@@ -20,7 +20,7 @@ class CheckoutTest extends TestCase
         $listing = Listing::factory()->create(['name' => 'Wish Apple', 'quantity' => 3]);
         $this->actingAs($me);
 
-        $this->get(route('wishlist'))->assertOk()->assertSee('Your wishlist is empty');
+        $this->get(route('wishlist'))->assertOk()->assertSee('Your Wishlist / Cart is empty');
         $this->post(route('wishlist.store', $listing))->assertRedirect();
         $this->post(route('wishlist.store', $listing))->assertRedirect();
         $item = WishlistItem::firstOrFail();
