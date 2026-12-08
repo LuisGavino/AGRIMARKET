@@ -6,8 +6,8 @@
         ['route' => 'orders.index',      'match' => ['orders.*'],             'icon' => 'bag',      'label' => 'My Orders'],
         ['route' => 'transactions.index','match' => ['transactions.*'],       'icon' => 'receipt',  'label' => 'My Transactions'],
         ['route' => 'seller.listings',   'match' => ['seller.*'],             'icon' => 'tag',      'label' => 'Selling'],
-        ['route' => 'notifications',     'match' => ['notifications'],        'icon' => 'bell',     'label' => 'Notifications', 'soon' => true],
-        ['route' => 'messages',          'match' => ['messages'],             'icon' => 'chat',     'label' => 'Messages',      'soon' => true],
+        ['route' => 'notifications',     'match' => ['notifications'],        'icon' => 'bell',     'label' => 'Notifications', 'count' => auth()->user()?->unreadNotifications()->count()],
+        ['route' => 'messages',          'match' => ['messages', 'messages.*'],'icon' => 'chat',     'label' => 'Messages',      'count' => auth()->user()?->unreadMessagesCount()],
         ['route' => 'settings.account',  'match' => ['settings.*'],           'icon' => 'settings', 'label' => 'Settings'],
     ];
 @endphp
@@ -26,7 +26,7 @@
             <a href="{{ route($link['route']) }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>
                 <x-icon :name="$link['icon']" :size="26" />
                 <span>{{ $link['label'] }}</span>
-                @if (! empty($link['soon']))<span class="sidebar__soon">Soon</span>@endif
+                @if (! empty($link['count']))<span class="count-badge">{{ $link['count'] > 99 ? '99+' : $link['count'] }}<span class="sr-only"> unread</span></span>@endif
             </a>
         @endforeach
     </nav>

@@ -43,13 +43,6 @@ class UiImprovementsTest extends TestCase
             ->assertDontSee(route('admin.dashboard'));
     }
 
-    public function test_notifications_and_messages_show_coming_soon_without_fake_content(): void
-    {
-        $this->actingAs($this->makeCustomer());
-        $this->get(route('notifications'))->assertOk()->assertSee('Notifications are coming soon');
-        $this->get(route('messages'))->assertOk()->assertSee('Messaging is coming soon');
-    }
-
     public function test_products_heading_matches_context_and_prices_use_peso_format(): void
     {
         Listing::factory()->create(['name' => 'Fresh Carrots', 'price' => 1200]);

@@ -10,7 +10,9 @@
         @endif
     </div>
 
-    @forelse ($listings as $listing)
+    @if ($listings->isNotEmpty())
+    <div class="listing-grid">
+    @foreach ($listings as $listing)
         <article class="listing">
             <img src="{{ $listing->imageUrl() }}" alt="{{ $listing->name }}" class="listing__img">
 
@@ -56,9 +58,11 @@
                 </div>
             </div>
         </article>
-    @empty
+    @endforeach
+    </div>
+    @else
         <x-empty-state icon="tag" title="You have no listings yet"
             text="List your produce, livestock or services and reach buyers across AgriMarket."
             action="Create Your First Listing" :href="route('seller.choose-type')" />
-    @endforelse
+    @endif
 @endsection

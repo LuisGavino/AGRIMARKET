@@ -28,7 +28,12 @@
                                 <td>
                                     <div class="item-cell">
                                         <img src="{{ $item->listing?->imageUrl() ?? asset(\App\Models\Listing::PLACEHOLDER_IMAGE) }}" alt="" loading="lazy">
-                                        <span>{{ $item->name }}</span>
+                                        <div>
+                                            <span>{{ $item->name }}</span>
+                                            @if ($item->listing?->seller_id && $item->listing->seller_id !== auth()->id())
+                                                <div><a href="{{ route('messages.show', ['user' => $item->listing->seller_id, 'listing' => $item->listing_id]) }}" class="link">Message seller</a></div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </td>
                                 <td class="num" data-label="Unit price"><x-price :amount="$item->unit_price" /></td>

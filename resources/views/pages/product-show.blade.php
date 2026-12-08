@@ -76,6 +76,10 @@
                 @else
                     <button type="button" class="btn btn--secondary btn--lg" disabled>Out of stock</button>
                 @endif
+
+                @if (! $isOwn && $listing->seller)
+                    <a href="{{ route('messages.show', ['user' => $listing->seller, 'listing' => $listing->id]) }}" class="btn btn--secondary mt-16"><x-icon name="chat" :size="18" /> Message seller</a>
+                @endif
             </div>
         </article>
     </div>

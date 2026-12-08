@@ -62,6 +62,32 @@ class User extends Authenticatable
         return $this->hasMany(WishlistItem::class);
     }
 
+    public function unreadMessagesCount(): int
+    {
+        return Message::where('recipient_id', $this->id)->whereNull('read_at')->count();
+    }
+
+    /**
+     * Who this user may start or continue a conversation with: someone selling an active
+     * listing, the other side of an order, or anyone they have already exchanged messages with.
+     * This stops people from walking through user ids to find or spam other accounts.
+     */
+    public function canMessage(User $other): bool
+    {
+        if ($this->is($other)) {
+            return false;
+        }
+
+        $boughtFrom = fn (User $buyer, User $seller) => $buyer->orders()
+            ->whereHas('items.listing', fn ($q) => $q->where('seller_id', $seller->id))
+            ->exists();
+
+        return $other->listings()->where('status', 'active')->exists()
+            || Message::query()->between($this, $other)->exists()
+            || $boughtFrom($this, $other)
+            || $boughtFrom($other, $this);
+    }
+
     /** Uploaded picture, or the design's default avatar. */
     public function avatarUrl(string $default = 'images/avatar-user.jpg'): string
     {

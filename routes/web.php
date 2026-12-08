@@ -5,6 +5,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -67,8 +69,16 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 Route::middleware($signedIn)->group(function () {
     Route::view('/home', 'app.home')->name('home');
     Route::view('/search', 'app.search')->name('search');
-    Route::view('/notifications', 'app.notifications')->name('notifications');
-    Route::view('/messages', 'app.messages')->name('messages');
+
+    // Notifications and messages. Ownership is checked in the controllers.
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->whereUuid('notification')->name('notifications.destroy');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+    Route::get('/messages/{user}', [MessageController::class, 'show'])->whereNumber('user')->name('messages.show');
+    Route::post('/messages/{user}', [MessageController::class, 'store'])->whereNumber('user')->middleware('throttle:30,1')->name('messages.store');
+    Route::get('/messages/{user}/updates', [MessageController::class, 'updates'])->whereNumber('user')->name('messages.updates');
 
     // Wishlist (also the cart) and checkout. Item ownership is checked in the controller.
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');

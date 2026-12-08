@@ -230,4 +230,50 @@ document.addEventListener('DOMContentLoaded', function () {
             if (first) first.focus();
         });
     });
+
+    // Messages: start at the newest, send with Enter, and check for replies every few seconds
+    var chat = document.querySelector('[data-chat]');
+    if (chat) {
+        var toBottom = function () { chat.scrollTop = chat.scrollHeight; };
+        toBottom();
+
+        var box = document.querySelector('[data-chat-input]');
+        if (box) {
+            box.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    if (box.value.trim()) box.form.requestSubmit();
+                }
+            });
+        }
+
+        var addBubble = function (m) {
+            var bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            var text = document.createElement('p');
+            text.textContent = m.body; // never innerHTML: this is another user's text
+            var time = document.createElement('time');
+            time.textContent = m.time;
+            bubble.append(text, time);
+            chat.append(bubble);
+        };
+
+        var poll = function () {
+            var next = function () { setTimeout(poll, 5000); };
+            if (document.hidden) { next(); return; }
+            fetch(chat.dataset.chat + '?after=' + chat.dataset.lastId, { headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : { messages: [] }; })
+                .then(function (data) {
+                    if (!data.messages.length) return;
+                    var atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80;
+                    var empty = chat.querySelector('[data-chat-empty]');
+                    if (empty) empty.remove();
+                    data.messages.forEach(function (m) { addBubble(m); chat.dataset.lastId = m.id; });
+                    if (atBottom) toBottom();
+                })
+                .catch(function () {})
+                .then(next);
+        };
+        setTimeout(poll, 5000);
+    }
 });

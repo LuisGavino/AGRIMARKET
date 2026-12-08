@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 /** Every change that touches both orders and stock lives here, inside one transaction. */
 class OrderService
 {
-    public function __construct(private TransactionService $transactions) {}
+    public function __construct(private TransactionService $transactions, private ActivityNotifier $notifier) {}
 
     /**
      * Turn the user's wishlist into an order and take the stock.
@@ -80,6 +80,7 @@ class OrderService
 
             // Same database transaction as the order: either both exist or neither does.
             $this->transactions->recordForOrder($order);
+            $this->notifier->orderPlaced($order);
 
             return $order;
         });
@@ -115,6 +116,7 @@ class OrderService
             $fresh->save();
             $fresh->histories()->create(['from_status' => $from, 'to_status' => $to, 'changed_by' => $by->id]);
             $this->transactions->followOrder($fresh, $to, $by);
+            $this->notifier->orderStatusChanged($fresh, $by);
 
             return true;
         });

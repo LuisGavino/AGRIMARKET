@@ -16,6 +16,8 @@ use Illuminate\Validation\ValidationException;
  */
 class TransactionService
 {
+    public function __construct(private ActivityNotifier $notifier) {}
+
     /** Create the transaction for a placed order. Safe to call twice: one order, one transaction. */
     public function recordForOrder(Order $order): Transaction
     {
@@ -113,6 +115,7 @@ class TransactionService
             }
 
             $this->apply($fresh, $to, $by);
+            $this->notifier->paymentStatusChanged($fresh);
 
             return true;
         });

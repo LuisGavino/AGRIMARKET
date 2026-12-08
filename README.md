@@ -59,13 +59,16 @@ Customer side:
 - `/seller/listings` lets a user create, edit, delete, mark sold and relist their own listings.
 - `/settings` saves profile, picture, contact details and password (admins use `/admin/settings`).
 
+- `/notifications` lists order, payment and listing updates, with unread counts, mark all as read and remove.
+- `/messages` is direct chat between buyers and sellers, started from "Message seller" on a product or order. An open conversation checks for replies every 5 seconds. Listings without a seller account (for example the sample data) have no one to message.
+
 Users have a detail page at `/admin/users/{id}`, listings show their stock history, and the dashboard reads real figures.
 
 **Payments are not collected.** "GCash" and "Cash on Delivery" are only recorded on the order, and no e-receipt is emailed. The shipping fee is a flat `SHIPPING_FEE` (default 150).
 
 ### Database tables
 
-`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`), `order_status_histories`, `wishlist_items` and `stock_movements`. The migrations are additive and do not touch existing data.
+`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`), `order_status_histories`, `wishlist_items`, `stock_movements`, `notifications` and `messages`. The migrations are additive and do not touch existing data.
 
 ### Sample data
 
@@ -114,7 +117,7 @@ Manual check: register a customer, log out, create an admin, log in at `/admin/l
 
 ## Not yet implemented
 
-Password reset ("forgot password"), Google/Apple sign-in, email verification, online payment and e-receipts, messages and notifications (still static designs), the "Advertise" and "Share" buttons, the admin sidebar search box, the "Delivery", "Pickup" and "Negotiable" search filters, and more than one photo per listing (only the first chosen photo is saved).
+Password reset ("forgot password"), Google/Apple sign-in, email verification, online payment and e-receipts, the "Advertise" and "Share" buttons, the admin sidebar search box, the "Delivery", "Pickup" and "Negotiable" search filters, and more than one photo per listing (only the first chosen photo is saved).
 
 ## Conventions
 
