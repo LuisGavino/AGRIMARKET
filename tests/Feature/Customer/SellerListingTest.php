@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Customer;
 
+use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -87,5 +88,23 @@ class SellerListingTest extends TestCase
         $this->get('/products?category[]=livestock')->assertSee('Dear Butuan')->assertDontSee('Cheap Surigao');
         $this->get('/products?location=Other+Areas')->assertDontSee('Cheap Surigao')->assertDontSee('Dear Butuan');
         $this->get('/products?q[]=x&location[]=y&min_price[]=1')->assertOk();
+    }
+
+    public function test_new_listing_appears_under_its_category_tile(): void
+    {
+        $category = Category::factory()->create(['type' => 'produce', 'name' => 'Fruits & Vegetables', 'slug' => 'fruits-vegetables']);
+        $me = $this->makeCustomer();
+        $this->actingAs($me);
+
+        $this->post(route('seller.store', 'produce'), [
+            'name' => 'Fresh Mango', 'category_id' => $category->id, 'price' => 50, 'quantity' => 10,
+        ])->assertRedirect(route('seller.listings'));
+
+        // The tile on the home page links to the category the listing was saved under...
+        $href = route('products', ['category' => ['fruits-vegetables']]);
+        $this->get(route('home'))->assertOk()->assertSee('Fruits &amp; Vegetables', false)->assertSee(e($href), false);
+
+        // ...and following that link shows the new listing.
+        $this->get($href)->assertOk()->assertSee('Fresh Mango');
     }
 }

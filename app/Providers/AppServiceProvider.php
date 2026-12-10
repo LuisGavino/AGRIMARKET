@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
+use App\Models\Listing;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -22,5 +25,16 @@ class AppServiceProvider extends ServiceProvider
     {
         // Matches the rules listed on the Security settings pages.
         Password::defaults(fn () => Password::min(8)->mixedCase()->symbols());
+
+        // Category tiles come from the real categories, so each tile links to the slug that
+        // seller listings are actually saved under.
+        View::composer(['app._home-content', 'pages.products'], function ($view) {
+            $categories = Category::query()->orderBy('name')->get();
+
+            $view->with([
+                'productCategories' => $categories->where('type', '!=', Listing::TYPE_SERVICE)->values(),
+                'serviceCategories' => $categories->where('type', Listing::TYPE_SERVICE)->values(),
+            ]);
+        });
     }
 }
