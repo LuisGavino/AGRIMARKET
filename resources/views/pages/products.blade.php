@@ -4,15 +4,6 @@
 @section('body_class', 'public--gradient')
 
 @php
-    // Popular categories keep the original design; the product grid below is database-backed.
-    $categories = [
-        ['label' => 'Fresh Fruit',      'image' => 'fresh-fruit.png'],
-        ['label' => 'Fresh Vegetables', 'image' => 'fresh-vegetables.png'],
-        ['label' => 'Meat & Fish',      'image' => 'meat-fish.png'],
-        ['label' => 'Livestock',        'image' => 'livestock.png'],
-        ['label' => 'Seeds',            'image' => 'seeds.png'],
-        ['label' => 'Poultry',          'image' => 'poultry.png'],
-    ];
     $count = $products->total();
 @endphp
 
@@ -40,8 +31,8 @@
         <x-section-heading title="Popular Categories" />
 
         <div class="category-grid">
-            @foreach ($categories as $category)
-                <x-category-card :label="$category['label']" :image="$category['image']" :href="route('products', ['category' => [\Illuminate\Support\Str::slug($category['label'])]])" />
+            @foreach ($productCategories as $category)
+                <x-category-card :label="$category->name" :image="$category->imageFile()" :href="route('products', ['category' => [$category->slug]])" />
             @endforeach
         </div>
     </div>
