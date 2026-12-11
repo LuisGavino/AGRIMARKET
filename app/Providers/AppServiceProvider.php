@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         // Category tiles come from the real categories, so each tile links to the slug that
         // seller listings are actually saved under.
         View::composer(['app._home-content', 'pages.products'], function ($view) {
-            $categories = Category::query()->orderBy('name')->get();
+            $categories = Category::query()->orderBy('id')->get(); // oldest first: new categories go last
 
             $view->with([
                 'productCategories' => $categories->where('type', '!=', Listing::TYPE_SERVICE)->values(),

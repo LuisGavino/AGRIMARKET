@@ -76,6 +76,12 @@ Users have a detail page at `/admin/users/{id}`, listings show their stock histo
 php artisan db:seed --class=CatalogSeeder   # loads the sample items from the original design; safe to repeat
 ```
 
+For a presentation, `DemoSeeder` loads an admin, three sellers, two buyers, the 12 home-page categories (Fresh Fruit through Transportation & Hauling) with seller listings in each, and nine orders whose transactions cover every status (completed, pending, failed, cancelled), spread over the last two weeks. Use it on a local demo database only: every demo account uses the password `Demo@2026`.
+
+```bash
+php artisan db:seed --class=DemoSeeder      # does nothing if the demo data is already there
+```
+
 ### Image storage
 
 Uploads (JPG, PNG or WebP, max 4 MB) are stored on the `public` disk under `storage/app/public/listings`. Create the public link once:
