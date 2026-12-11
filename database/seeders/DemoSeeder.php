@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingEvent;
+use App\Models\Message;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\OrderService;
@@ -17,7 +19,7 @@ use Illuminate\Support\Str;
  * Demo data for the class presentation: an admin, three sellers, two buyers, the 12 category
  * tiles of the home page with 1-3 seller listings each, and orders in every transaction status,
  * spread over the last two weeks so the dashboard chart and the Transactions report have
- * something to show.
+ * something to show, plus views, wishlist adds and messages for the seller reports.
  *
  * Orders go through the real OrderService / TransactionService, so stock, transactions,
  * status history and notifications are created exactly as the app would create them.
@@ -111,11 +113,48 @@ class DemoSeeder extends Seeder
             $this->backdate($order, now()->subDays($daysAgo)->setTime(9 + $i % 8, 15 * ($i % 4)));
         }
 
+        $this->engagement([$ana, $carlo], [$juan, $maria, $pedro]);
+
         $this->command?->info('Demo data loaded. Every demo account uses the password '.self::PASSWORD);
         $this->command?->table(['Role', 'Email'], [
             ['Admin', $admin->email], ['Seller (crops)', $juan->email], ['Seller (animals, meat)', $maria->email],
             ['Seller (services)', $pedro->email], ['Buyer', $ana->email], ['Buyer', $carlo->email],
         ]);
+    }
+
+    /**
+     * Product views, wishlist adds and buyer messages over the last two weeks, so the seller
+     * reports show engagement and a purchase conversion rate. Fixed seed: the same demo every time.
+     */
+    private function engagement(array $buyers, array $sellers): void
+    {
+        mt_srand(2026);
+        $popular = ['Carabao Mango' => 5, 'Native Chicken' => 4, 'Lakatan Banana' => 3, 'Fresh Tomatoes' => 3, 'Anglo-Nubian Goat' => 2];
+        $rows = [];
+
+        foreach (Listing::all() as $listing) {
+            $weight = $popular[$listing->name] ?? 1;
+            for ($day = 13; $day >= 0; $day--) {
+                for ($n = mt_rand(0, 2 * $weight); $n > 0; $n--) {
+                    $at = now()->subDays($day)->setTime(mt_rand(6, 21), mt_rand(0, 59))->min(now());
+                    $rows[] = ['listing_id' => $listing->id, 'user_id' => null, 'type' => ListingEvent::TYPE_VIEW, 'visitor' => hash('sha256', "demo-$listing->id-$day-$n"), 'created_at' => $at];
+                }
+                if (mt_rand(1, 6) <= $weight) {
+                    $at = now()->subDays($day)->setTime(mt_rand(6, 21), mt_rand(0, 59))->min(now());
+                    $rows[] = ['listing_id' => $listing->id, 'user_id' => $buyers[mt_rand(0, 1)]->id, 'type' => ListingEvent::TYPE_WISHLIST, 'visitor' => null, 'created_at' => $at];
+                }
+            }
+        }
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('listing_events')->insert($chunk);
+        }
+
+        foreach (['Carabao Mango' => 'Is this still fresh and available?', 'Native Chicken' => 'Can you deliver on Saturday?', 'Anglo-Nubian Goat' => 'Is the price negotiable?', 'Lakatan Banana' => 'Can I get 20 kg next week?'] as $name => $body) {
+            $listing = Listing::where('name', $name)->first();
+            $message = Message::create(['sender_id' => $buyers[mt_rand(0, 1)]->id, 'recipient_id' => $listing->seller_id, 'listing_id' => $listing->id, 'body' => $body]);
+            $at = now()->subDays(mt_rand(0, 6))->subHours(mt_rand(0, 5));
+            DB::table('messages')->where('id', $message->id)->update(['created_at' => $at, 'updated_at' => $at]);
+        }
     }
 
     private function user(string $name, string $email, string $role = User::ROLE_CUSTOMER, ?string $phone = null, ?string $address = null): User

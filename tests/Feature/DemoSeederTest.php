@@ -17,6 +17,11 @@ class DemoSeederTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
 
+        // The seller reports need views, wishlist adds and messages to show engagement.
+        $this->assertGreaterThan(0, \App\Models\ListingEvent::where('type', 'view')->count());
+        $this->assertGreaterThan(0, \App\Models\ListingEvent::where('type', 'wishlist')->count());
+        $this->assertSame(4, \App\Models\Message::count());
+
         $this->assertSame([
             'Fresh Fruit', 'Fresh Vegetables', 'Meat & Fish', 'Livestock', 'Seeds', 'Poultry', 'Herbs & Spices',
             'Veterinary Care', 'Equipment & Machinery Rental', 'Pest & Disease Control',
