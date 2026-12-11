@@ -57,6 +57,8 @@ Customer side:
 - `/wishlist` doubles as the cart: add, change quantity, remove. `/checkout` creates an order, takes the stock and empties the list.
 - `/orders` shows only the signed-in customer's orders; a pending order can be cancelled, which returns the stock.
 - `/seller/listings` lets a user create, edit, delete, mark sold and relist their own listings.
+- `/seller/reports` ("All reports") is the seller's analytics page: revenue, orders, active listings, product views and units sold with change vs the previous period; sales and buyer-engagement charts (7/30/90 days, 12 months or a custom range, daily/weekly/monthly); listing performance with search, status filter, sorting and flags (top performer, sold out, low stock, needs attention, low engagement); top listings; recent activity; the seller's order history with order and payment filters; and CSV export of orders and listings. `/seller/reports/listings/{id}` is the same report for one listing. Every figure comes from `App\Services\SellerReports` and only covers the signed-in seller's own listings. Revenue and units sold count orders whose payment is completed, use the seller's own items only, and leave out shipping. Charts are drawn by `public/js/seller-reports.js` (no chart library).
+- Product page views and wishlist / cart additions are recorded in `listing_events` (a repeat view by the same visitor within 30 minutes counts once, and sellers viewing their own listing are not counted). Nothing is backfilled, so these figures start when the migration runs. AgriMarket has no buyer reviews yet, so the seller rating card says so instead of showing a number.
 - `/settings` saves profile, picture, contact details and password (admins use `/admin/settings`).
 
 - `/notifications` lists order, payment and listing updates, with unread counts, mark all as read and remove.
@@ -68,7 +70,7 @@ Users have a detail page at `/admin/users/{id}`, listings show their stock histo
 
 ### Database tables
 
-`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`), `order_status_histories`, `wishlist_items`, `stock_movements`, `notifications` and `messages`. The migrations are additive and do not touch existing data.
+`categories`, `listings` (belongs to `categories` and to a seller `users` row), `orders` (belongs to `users`), `order_items` (belongs to `orders`, optionally `listings`), `order_status_histories`, `wishlist_items`, `listing_events`, `stock_movements`, `notifications` and `messages`. The migrations are additive and do not touch existing data.
 
 ### Sample data
 
@@ -117,13 +119,13 @@ composer test
 
 Tests use an in-memory SQLite database (see `phpunit.xml`); a `.env` with an `APP_KEY` must exist. Use `composer test`, which clears cached configuration first, so tests cannot run against your real database.
 
-Feature tests for the CRUD modules are in `tests/Feature/Admin` and `tests/Feature/Customer`. They cover create, read, update, delete, validation, duplicates, image upload and removal, status transitions, and access control for customers and guests.
+Feature tests for the CRUD modules are in `tests/Feature/Admin`, `tests/Feature/Customer` and `tests/Feature/Seller`. They cover create, read, update, delete, validation, duplicates, image upload and removal, status transitions, and access control for customers and guests.
 
 Manual check: register a customer, log out, create an admin, log in at `/admin/login`, then confirm a customer gets 403 on `/admin/dashboard`.
 
 ## Not yet implemented
 
-Password reset ("forgot password"), Google/Apple sign-in, email verification, online payment and e-receipts, the "Advertise" and "Share" buttons, the admin sidebar search box, the "Delivery", "Pickup" and "Negotiable" search filters, and more than one photo per listing (only the first chosen photo is saved).
+Password reset ("forgot password"), Google/Apple sign-in, email verification, online payment and e-receipts, the "Advertise" and "Share" buttons, the admin sidebar search box, the "Delivery", "Pickup" and "Negotiable" search filters, buyer reviews and seller ratings, and more than one photo per listing (only the first chosen photo is saved).
 
 ## Conventions
 

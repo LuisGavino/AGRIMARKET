@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller\ListingController as SellerListingController;
+use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Listing;
@@ -109,6 +110,14 @@ Route::middleware($signedIn)->group(function () {
 
     Route::prefix('seller')->name('seller.')->group(function () {
         Route::redirect('/', '/seller/listings');
+        // Reports only ever read the signed-in seller's own data (see SellerReports).
+        Route::get('/reports', [SellerReportController::class, 'index'])->name('reports');
+        Route::get('/reports/listings/{listing}', [SellerReportController::class, 'listing'])->whereNumber('listing')->name('reports.listing');
+        Route::get('/reports/export/{report}', [SellerReportController::class, 'export'])
+            ->whereIn('report', ['orders', 'listings'])
+            ->middleware('throttle:20,1')
+            ->name('reports.export');
+
         Route::get('/listings', [SellerListingController::class, 'index'])->name('listings');
         Route::view('/listings/new', 'seller.choose-type')->name('choose-type');
         Route::get('/listings/new/{type}', [SellerListingController::class, 'create'])

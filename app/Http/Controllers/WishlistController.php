@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
+use App\Models\ListingEvent;
 use App\Models\WishlistItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,8 +45,14 @@ class WishlistController extends Controller
         $item = $request->user()->wishlistItems()->firstOrNew(['listing_id' => $listing->id], ['quantity' => 0]);
         $newQuantity = min($item->quantity + $wanted, $listing->quantity);
         $capped = $item->quantity + $wanted > $listing->quantity;
+        $isNew = ! $item->exists;
         $item->quantity = $newQuantity;
         $item->save();
+
+        // Only a listing newly added to the list counts as an addition, not a quantity change.
+        if ($isNew) {
+            ListingEvent::recordWishlist($listing, $request->user());
+        }
 
         // The bag button goes straight to the list; the heart button stays on the page.
         $response = $request->boolean('go') ? redirect()->route('wishlist') : back();

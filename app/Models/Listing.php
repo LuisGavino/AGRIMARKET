@@ -104,6 +104,17 @@ class Listing extends Model
         return $this->hasMany(StockMovement::class)->latest('id');
     }
 
+    /** Views and wishlist / cart additions (see ListingEvent). */
+    public function events(): HasMany
+    {
+        return $this->hasMany(ListingEvent::class);
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function seller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'seller_id');

@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingEvent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 /** Public browsing of active listings (read only). */
 class ProductController extends Controller
@@ -107,10 +110,17 @@ class ProductController extends Controller
             ->orWhereHas('category', fn (Builder $c) => $c->whereIn('slug', $slugs)));
     }
 
-    public function show(Listing $listing): View
+    public function show(Request $request, Listing $listing): View
     {
         // Sold or inactive listings are not shown to the public.
         abort_unless($listing->status === 'active', 404);
+
+        // Feeds the seller's reports. A tracking failure must never break the product page.
+        try {
+            ListingEvent::recordView($listing, $request);
+        } catch (Throwable $e) {
+            Log::warning('Listing view was not recorded', ['listing' => $listing->id, 'exception' => $e]);
+        }
 
         return view('pages.product-show', ['listing' => $listing->load(['category', 'seller:id,name'])]);
     }
